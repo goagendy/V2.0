@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css', v='20260303-init-cards-wide-4') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css', v='20260305-input-zoom-fix-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Check-out</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="checkout-interno menu-parity-init header-shift-left">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Check-out{% endset %}
+{% set app_header_title_class = 'header-title-nowrap' %}
+{% include '_app_header.html' %}
+
+<main class="conteudo checkout-page">
+        <section class="checkout-hero" aria-label="Resumo do checkout">
+            <div class="checkout-hero__copy">
+                <span class="checkout-hero__eyebrow">Pagamento</span>
+                <h2>Concluir pagamento do atendimento</h2>
+                <p>Revise as informações e conclua o pagamento.</p>
+            </div>
+        </section>
+
+        <div class="checkout-layout">
+            <aside class="lista-atendimentos">
+                <div class="lista-header">
+                    <h3>Atendimentos finalizados</h3>
+                    <p class="lista-sub">Selecione um atendimento para finalizar o checkout.</p>
+                </div>
+                <ul id="listaCheckout"></ul>
+            </aside>
+
+            <section class="checkout-detalhe">
+                <h2>Detalhe do atendimento</h2>
+                <p class="checkout-detalhe-sub">Confira os dados abaixo antes de confirmar o pagamento.</p>
+
+                <div class="checkout-field">
+                    <label>Cliente</label>
+                    <input id="cliente" disabled>
+                </div>
+
+                <div class="checkout-field">
+                    <label>Serviço</label>
+                    <input id="servico" disabled>
+                </div>
+
+                <div class="checkout-field">
+                    <label>Valor</label>
+                    <input id="valor">
+                </div>
+
+                <div class="checkout-field">
+                    <label>Forma de pagamento</label>
+                    <select id="formaPagamento">
+                        <option value="DINHEIRO">Dinheiro</option>
+                        <option value="PIX">Pix</option>
+                        <option value="CARTAO">Cartao</option>
+                        <option value="CARTAO_DEBITO">Cartao de debito</option>
+                    </select>
+                </div>
+
+                <div id="parcelasContainer" class="checkout-field" style="display:none;">
+                    <label for="parcelasPagamento">Parcelas no cartao</label>
+                    <select id="parcelasPagamento">
+                        <option value="1">1x</option>
+                        <option value="2">2x</option>
+                        <option value="3">3x</option>
+                        <option value="4">4x</option>
+                        <option value="5">5x</option>
+                        <option value="6">6x</option>
+                        <option value="7">7x</option>
+                        <option value="8">8x</option>
+                        <option value="9">9x</option>
+                        <option value="10">10x</option>
+                        <option value="11">11x</option>
+                        <option value="12">12x</option>
+                    </select>
+                </div>
+
+                <div class="checkout-field">
+                    <label>Observacao</label>
+                    <textarea id="observacao"></textarea>
+                </div>
+
+                <button id="btnFinalizarCheckout" class="btn-checkout-main" type="button">
+                    Finalizar Checkout
+                </button>
+            </section>
+        </div>
+    </main>
+
+    <div class="checkout-overlay" id="checkoutOverlay">
+        <div class="checkout-loader-glass">
+            <div class="ring-loader" id="spinner"></div>
+            <div class="checkmark" id="checkmark">
+                <svg viewBox="0 0 52 52">
+                    <circle cx="26" cy="26" r="24"></circle>
+                    <path d="M14 27 L22 35 L38 18"></path>
+                </svg>
+            </div>
+            <h3 id="loaderTitle">Processando pagamento</h3>
+            <p id="loaderText">Validando informações...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/checkout.js', v='20260215') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

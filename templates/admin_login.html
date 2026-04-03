@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_login.css', v='20260305-input-zoom-fix-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+</head>
+
+<body class="admin-login-page">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    <main class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-title">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <h1>Admin</h1>
+                </div>
+                <p>Acesse o painel administrativo com segurança.</p>
+            </div>
+
+            {% if admin_existe %}
+            <form method="POST">
+                <input type="hidden" name="acao" value="login">
+                <div class="login-row">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" name="email" placeholder="Email do admin" required>
+                </div>
+                <div class="login-row">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="senha" placeholder="Senha do admin" required>
+                </div>
+                <button type="submit" id="login-submit">Entrar</button>
+            </form>
+            {% else %}
+            <p class="login-msg">Nenhum admin cadastrado. Crie o primeiro admin da empresa.</p>
+            <form method="POST">
+                <input type="hidden" name="acao" value="criar">
+                <div class="login-row">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" name="email" placeholder="Email do admin" required>
+                </div>
+                <div class="login-row">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" name="senha" placeholder="Senha do admin" required>
+                </div>
+                <button type="submit" id="login-submit">Criar admin</button>
+            </form>
+            {% endif %}
+
+            <p class="login-link"><a href="{{ url_for('configuracao') }}">Voltar para Configurações</a></p>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

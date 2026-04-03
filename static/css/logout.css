@@ -1,0 +1,390 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000000;
+    background: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 0%, rgb(54, 54, 54) 0%, rgba(0, 0, 0, 1) 100%);
+
+}
+
+
+header {
+    text-align: center;
+    font-size: 30px;
+    color: #917430;
+    border-bottom: 1px solid #917430;
+    padding: 50px 40px;
+    opacity: 0.1;
+
+}
+
+header button {
+    cursor: pointer;
+}
+
+/*MENU LATERAL - NÃO É O ICONE DA BARRA */
+.menu-lateral {
+    position: fixed;
+    left: -300px;
+    top: 0;
+    width: 300px;
+    height: 100%;
+    background-color: #000000;
+    background: radial-gradient(circle, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 0%, rgba(99, 99, 99, 1) 0%, rgba(0, 0, 0, 1) 100%);
+    z-index: 5;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.342);
+}
+
+/*SERÁ ATIVADO QUANDO CLICAR */
+.menu-lateral.ativo {
+    left: 0;
+    background-color: #917430;
+}
+
+.menu-lateral ul {
+    list-style-type: none;
+    padding: 0;
+    margin-top: 60px;
+}
+
+.menu-lateral ul li {
+    padding: 15px 30px;
+}
+
+.menu-lateral ul li a {
+    text-decoration: none;
+    color: #917430;
+    font-size: 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu-lateral ul li a i {
+    font-size: 35px;
+    padding: 30px;
+}
+
+.menu-lateral ul li:hover {
+    background-color: black;
+}
+
+.menu-lateral ul li a i:hover {
+    transform: translateX(5px) rotate(5deg);
+}
+
+/* BARRA INICIAL - AO CLICAR APARECE O MENU DE NAVEGAÇÃO */
+.botao-menu {
+    background-color: #917430;
+    position: absolute;
+    left: 20px;
+    top: 60px;
+    z-index: 3;
+    border-radius: 5px;
+    font-size: 24px;
+    border: none;
+    padding: 10px 15px;
+}
+
+.botao-menu:hover {
+    background-color: rgba(105, 103, 103, 0.39);
+}
+
+
+/* AO CLICAR NA BARRA ATIVA ESSA PARTE DO CSS */
+.botao-menu.ativo {
+    left: 320px;
+    opacity: 0.1;
+}
+
+.conteudo.ativo {
+    left: 320px;
+    color: #2e2e2e;
+    opacity: 0.1;
+}
+
+/*LOGO TIPO DO SISTEMA */
+.icone {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    width: 250px;
+    height: auto;
+    cursor: pointer;
+}
+
+/* AO CLICAR NA BARRA ESSE BACKGROUND APARECE AO FUNDO */
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #2b2b2bd0;
+    opacity: 0.7;
+    visibility: hidden;
+    z-index: 4;
+}
+
+
+.background.ativo {
+    opacity: 1;
+    visibility: visible;
+}
+
+main {
+    
+    position: absolute;
+    top: 130px;
+    right: 0;
+    width: 300px;
+    height: auto;
+    text-decoration: none;
+}
+
+.container {
+    border: #00000034 solid 5px;
+    border-radius: 30px;
+    width: 250px;
+    height: 250px;
+    padding: 20px 50px;
+    background: #cfcfcf;
+    z-index: 1;
+
+    /* animação */
+    opacity: 0;
+    transform: translateY(80px);
+    animation: popup 0.6s ease forwards;
+}
+
+@keyframes popup {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+
+
+.container input {
+    background-color: transparent;
+    border: #917430 solid 1px;
+    width: 350px;
+    height: 35px;
+    padding: 10px 25px;
+    border-radius: 10px;
+    outline: none;
+}
+
+
+.container input::placeholder {
+    color: #917430;
+}
+
+
+.container a {
+    text-decoration: none;
+    display: flex;
+    color: #917430;
+    font-size: 20px;
+    padding: 1px;
+    margin-left: 0px;
+    margin-top: 20px;
+    
+}
+
+
+
+
+.logout {
+    position: absolute;
+    top: 35px;
+    font-size: 50px;
+
+    right: 0;
+    width: 200px;
+    height: auto;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.logout a i {
+    color: #ffffffc9;
+    cursor: pointer;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.footer {
+    background-color: #181818;
+    color: #bdbdbd;
+    padding: 50px 20px 20px;
+    margin-top: 60px;
+}
+
+.footer-conteudo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.footer-goagendy {
+    flex: 1;
+    min-width: 220px;
+}
+
+.footer h3 {
+    color: #fff;
+    opacity: 0.5;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.footer h4 {
+    color: #fff;
+    opacity: 0.5;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.footer p {
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.4;
+}
+
+.footer ul {
+    list-style: none;
+    opacity: 0.4;
+}
+
+.footer ul li {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.footer ul li a {
+    text-decoration: none;
+    color: #bdbdbd;
+    transition: color 0.2s;
+}
+
+.footer ul li a:hover {
+    color: #fff;
+}
+
+.footer i {
+    margin-right: 8px;
+}
+
+.footer-goagendy a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.footer-bottom {
+    border-top: 1px solid #917430;
+    margin-top: 30px;
+    padding-top: 15px;
+    text-align: center;
+    font-size: 13px;
+    color: #8f8f8f;
+}
+
+/* RESPONSIVO DO FOOTER*/
+@media (max-width: 430px) {
+    .footer-conteudo {
+        flex-direction: column;
+        gap: 30px;
+        text-align: center;
+    }
+}
+
+
+@media (max-width: 430px) {
+
+
+    header {
+        padding: 30px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .icone {
+        width: 150px;
+        top: -10px;
+        left: 275px;
+
+    }
+
+    .botao-menu {
+        font-size: 10px;
+        top: 25px;
+    }
+
+    .menu-lateral {
+        width: 80%;
+        max-width: 280px;
+    }
+
+    .containercads {
+        flex-direction: column;
+        align-items: center;
+
+        .cads1 {
+            width: 350px;
+
+            .butao-criar-serviço i {
+                display: flex;
+                justify-content: left;
+
+            }
+
+
+        }
+
+        .cads2 {
+            width: 350px;
+
+            img {
+                width: 300px;
+            }
+        }
+
+        .cads3 {
+            width: 350px;
+        }
+    }
+
+}

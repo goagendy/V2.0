@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/config_profissionais.css', v='20260302-no-animation-1')}}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Profissionais</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init profissionais-sem-animacao header-shift-left" data-no-transition-loader="1">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Profissionais{% endset %}
+{% include '_app_header.html' %}
+
+<main class="profissionais-container">
+
+        <div class="topo-profissionais">
+            <h2>Profissionais Cadastrados</h2>
+
+            <button class="btn-add" onclick="abrirModalProfissional()">
+                <i class="fa-solid fa-plus"></i> Adicionar Profissional
+            </button>
+
+        </div>
+
+            <!-- CARD PROFISSIONAL -->
+            <div class="cards-profissionais">
+
+                {% for p in profissionais %}
+                <div class="card-profissional">
+                    <div class="avatar">
+                        {% if p.foto %}
+                            <img src="{{ url_for('static', filename='uploads/profissionais/' ~ p.foto) }}" alt="Foto de {{ p.nome }}">
+                        {% else %}
+                            <i class="fa-solid fa-user"></i>
+                        {% endif %}
+
+                        <form class="form-foto" method="POST" enctype="multipart/form-data"
+                              action="{{ url_for('atualizar_foto_profissional', id=p.id) }}">
+                            <label class="btn-foto" for="foto-{{ p.id }}">
+                                <i class="fa-solid fa-camera"></i>
+                            </label>
+                            <input id="foto-{{ p.id }}" class="input-foto" type="file" name="foto" accept="image/*">
+                        </form>
+                    </div>
+
+                    <h3>{{ p.nome }}</h3>
+                    <span>{{ p.funcao }}</span>
+
+                    <div class="acoes">
+                        <a href="#" class="btn editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+
+                        <form method="POST" action="{{ url_for('excluir_profissional', id=p.id) }}">
+                            <button type="submit" class="btn excluir">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+
+            </div>
+
+
+    </main>
+
+    <!-- MODAL PROFISSIONAL -->
+    <div class="modal-overlay" id="modalProfissional">
+
+        <div class="modal-box">
+
+            <div class="modal-header">
+                <h3>Novo Profissional</h3>
+                <span class="modal-close" onclick="fecharModalProfissional()"></span>
+            </div>
+
+            <form method="POST" action="{{ url_for('config_profissionais') }}" enctype="multipart/form-data">
+
+
+                <div class="campo-modal">
+                    <label>Nome do profissional</label>
+                    <input type="text" name="nome" required>
+                </div>
+
+                <div class="campo-modal">
+                    <label>Função / Cargo</label>
+                    <input type="text" name="funcao" required>
+                </div>
+
+                <div class="campo-modal">
+                    <label>Foto do profissional</label>
+                    <input type="file" name="foto" accept="image/*">
+                </div>
+
+                <button type="submit" class="btn-salvar-modal">
+                    Salvar Profissional
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+    <!--
+
+
+    <footer class="footer">
+        <div class="footer-conteudo">
+
+            <div class="footer-goagendy">
+                <h3>Goagendy</h3>
+                <p>Agendamentos simples, rápidos e inteligentes para o seu negócio.</p>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Links rápidos</h4>
+                <ul>
+                    <li><a href="#">Agenda</a></li>
+                    <li><a href="{{url_for('clientes')}}">Clientes</a></li>
+                    <li><a href="{{url_for('servicos')}}">Serviços</a></li>
+                    <li><a href="#">Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Funcionalidades</h4>
+                <ul>
+                    <li>Agendamento online</li>
+                    <li>Check-out e pagamentos</li>
+                    <li>Controle financeiro</li>
+                    <li>Relatórios inteligentes</li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Suporte</h4>
+                <p><a href="#"><i class="fa-brands fa-whatsapp"></i> (75) 99999-9999</a></p>
+                <p><a href="#"><i class="fa-solid fa-envelope"></i> goagendysuporte@gmail.com</a></p>
+                <p>Seg a Sex • 08h às 18h</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2025 Goagendy  Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+-->
+
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260302-no-floating-logo-1') }}"></script>
+</body>
+
+<script src="{{ url_for('static', filename='js/config_profissionais.js')}}"></script>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+  <title>Goagendy - Termos de Uso</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #121a2b;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #e8eefc;
+      --muted: #aab6cf;
+      --brand: #d1b16a;
+      --brand-dark: #f2d59a;
+      --chip: rgba(209, 177, 106, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(209, 177, 106, 0.14), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 26px 14px;
+    }
+    .doc {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .hero {
+      background: linear-gradient(120deg, #111827, #18233a 55%, #0f172a);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.42);
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 2.8vw, 32px);
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 14px;
+    }
+    .chip {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.3);
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: #f8fbff;
+    }
+    p {
+      margin: 7px 0 0;
+      color: #d8e4ff;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    ul {
+      margin: 8px 0 0 18px;
+      padding: 0;
+      color: #d8e4ff;
+    }
+    li { margin: 5px 0; }
+    .footer {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    a {
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    a:hover { color: var(--brand-dark); }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <section class="hero">
+      <h1>Termos de Uso</h1>
+      <p>Regras de utiliza&ccedil;&atilde;o da plataforma Goagendy.</p>
+      <span class="chip">Vig&ecirc;ncia: 09/03/2026</span>
+    </section>
+
+    <section class="card">
+      <h2>1. Aceite e vincula&ccedil;&atilde;o</h2>
+      <p>Ao criar conta, acessar ou usar o Goagendy, o usu&aacute;rio declara que leu, entendeu e concorda integralmente com estes Termos de Uso e com a Pol&iacute;tica de Privacidade.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Elegibilidade e responsabilidade da conta</h2>
+      <p>O usu&aacute;rio deve fornecer informa&ccedil;&otilde;es verdadeiras, atualizadas e completas. As credenciais de acesso s&atilde;o pessoais e intransfer&iacute;veis, sendo de inteira responsabilidade do titular o uso da conta e das opera&ccedil;&otilde;es nela realizadas.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Uso permitido e condutas vedadas</h2>
+      <p>O uso do sistema deve observar a legisla&ccedil;&atilde;o aplic&aacute;vel e os direitos de terceiros. &Eacute; vedado utilizar a plataforma para fraude, atividades il&iacute;citas, engenharia reversa, tentativas de viola&ccedil;&atilde;o de seguran&ccedil;a ou qualquer conduta que comprometa a disponibilidade, a integridade ou a confidencialidade do servi&ccedil;o.</p>
+    </section>
+
+    <section class="card">
+      <h2>4. Planos, cobran&ccedil;a e cancelamento</h2>
+      <p>Planos, funcionalidades, limites e pre&ccedil;os podem variar conforme a contrata&ccedil;&atilde;o ativa. O cancelamento segue as regras comerciais vigentes no momento da ades&atilde;o e os fluxos disponibilizados na pr&oacute;pria plataforma ou no canal de suporte.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Disponibilidade e manuten&ccedil;&atilde;o</h2>
+      <p>O Goagendy busca alta disponibilidade, mas poder&aacute; realizar manuten&ccedil;&otilde;es preventivas, corretivas e evolutivas, inclusive com indisponibilidades tempor&aacute;rias. N&atilde;o h&aacute; garantia de funcionamento ininterrupto ou isen&ccedil;&atilde;o absoluta de falhas.</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Propriedade intelectual</h2>
+      <p>Marcas, layouts, c&oacute;digo-fonte, elementos visuais e demais ativos da plataforma pertencem ao Goagendy ou aos respectivos titulares, sendo vedada a reprodu&ccedil;&atilde;o, distribui&ccedil;&atilde;o ou explora&ccedil;&atilde;o sem autoriza&ccedil;&atilde;o pr&eacute;via.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Limita&ccedil;&atilde;o de responsabilidade</h2>
+      <p>Na extens&atilde;o permitida pela lei, o Goagendy n&atilde;o responde por danos indiretos, lucros cessantes, perda de chance ou indisponibilidades decorrentes de fatores externos, caso fortuito, for&ccedil;a maior ou uso inadequado pelo usu&aacute;rio.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Altera&ccedil;&otilde;es destes termos</h2>
+      <p>Estes termos podem ser atualizados periodicamente para refletir evolu&ccedil;&otilde;es legais, t&eacute;cnicas e operacionais. A vers&atilde;o vigente ser&aacute; sempre disponibilizada nesta p&aacute;gina com a data de atualiza&ccedil;&atilde;o.</p>
+    </section>
+
+    <section class="card">
+      <h2>9. Contato</h2>
+      <p>Em caso de d&uacute;vidas sobre estes termos, entre em contato pelo e-mail <a href="mailto:goagendysuporte@gmail.com">goagendysuporte@gmail.com</a>.</p>
+    </section>
+
+    <section class="card footer">
+      <span>Documento contratual da plataforma Goagendy.</span>
+      <a href="{{ url_for('landing') }}">Voltar para a p&aacute;gina inicial</a>
+    </section>
+  </main>
+</body>
+</html>

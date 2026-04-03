@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Dashboard Executivo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_analytics.css', v='20260326-admin-support-modal-2') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260327-global-header-6') }}">
+</head>
+<body class="menu-parity-init admin-header-parity">
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+  {% set app_header_title_html %}Dashboard Executivo{% endset %}
+{% include '_app_header.html' %}
+
+<section class="admin-top-actions">
+      <div class="admin-top-actions__content">
+        <div class="admin-top-actions__context">
+          <span class="admin-top-actions__eyebrow">Controle Admin</span>
+          <strong class="admin-top-actions__title">Leitura executiva</strong>
+          <p>Camada anal&iacute;tica dedicada &agrave; leitura estrat&eacute;gica da plataforma, com foco em comportamento, reten&ccedil;&atilde;o, receita e estabilidade.</p>
+        </div>
+        <div class="admin-actions">
+          {% if permissoes_usuario.controle and pode_ver_controle_admin %}
+          <a class="btn-admin btn-admin--ghost" href="{{ url_for('admin_controle') }}"><i class="fa-solid fa-grid-2"></i> Hub Admin</a>
+          {% endif %}
+          {% if permissoes_usuario.modulo_suporte %}
+          <a class="btn-admin btn-admin--ghost" href="{{ url_for('admin_controle_suporte') }}"><i class="fa-solid fa-headset"></i> Suporte Operacional</a>
+          {% endif %}
+          {% if permissoes_usuario.admin %}
+          <a class="btn-admin btn-admin--ghost" href="{{ url_for('config_usuarios') }}"><i class="fa-solid fa-users-gear"></i> Usu&aacute;rios</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin_logout') }}">
+            <button type="submit" class="btn-admin btn-admin--danger"><i class="fa-solid fa-right-from-bracket"></i> Sair do ADM</button>
+          </form>
+        </div>
+      </div>
+  </section>
+
+  {% set exec = exec_summary or {} %}
+  <main class="admin-analytics">
+      <section class="exec-shortcuts">
+          <div class="exec-shortcuts__head">
+              <h2>Dashboard Executivo</h2>
+              <p>Atalhos operacionais para manter vendas, marketing, suporte e desenvolvimento sempre &agrave; m&atilde;o.</p>
+          </div>
+          <div class="exec-shortcuts__grid">
+              {% if permissoes_usuario.modulo_vendas %}
+              <a class="exec-card" data-module="vendas" href="{{ url_for('admin_controle_vendas') }}">
+                  <span class="exec-card__icon"><i class="fa-solid fa-chart-column"></i></span>
+                  <div>
+                      <strong>Vendas</strong>
+                      <small>{{ exec.vendas_abertas or 0 }} abertas · {{ exec.vendas_fechadas or 0 }} fechadas</small>
+                      <div class="exec-card__meta">
+                          <span>Ticket m&eacute;dio: {{ exec.vendas_ticket_medio_fmt }}</span>
+                          <span>Fechadas no m&ecirc;s: {{ exec.vendas_fechadas_mes or 0 }}</span>
+                          <span>Em aberto: {{ exec.vendas_valor_aberto_fmt }}</span>
+                      </div>
+                  </div>
+                  <span class="exec-card__metric">{{ exec.vendas_abertas or 0 }}</span>
+              </a>
+              {% endif %}
+              {% if permissoes_usuario.modulo_marketing %}
+              <a class="exec-card" data-module="marketing" href="{{ url_for('admin_controle_marketing') }}">
+                  <span class="exec-card__icon"><i class="fa-solid fa-bullhorn"></i></span>
+                  <div>
+                      <strong>Marketing</strong>
+                      <small>{{ exec.campanhas_ativas or 0 }} ativas · Melhor: {{ exec.melhor_canal or '--' }}</small>
+                      <div class="exec-card__meta">
+                          <span>Leads: {{ exec.leads_total or 0 }} · Convers&atilde;o: {{ exec.conversao_pct or 0 }}%</span>
+                          <span>Custo/lead: {{ exec.custo_por_lead_fmt }}</span>
+                          <span>Leads/campanha: {{ exec.leads_por_campanha or 0 }}</span>
+                      </div>
+                  </div>
+                  <span class="exec-card__metric">{{ exec.leads_total or 0 }}</span>
+              </a>
+              {% endif %}
+              {% if permissoes_usuario.modulo_suporte %}
+              <a class="exec-card" data-module="suporte" href="{{ url_for('admin_controle_suporte') }}">
+                  <span class="exec-card__icon"><i class="fa-solid fa-headset"></i></span>
+                  <div>
+                      <strong>Suporte</strong>
+                      <small>{{ exec.suporte_abertas or 0 }} conversas abertas</small>
+                      <div class="exec-card__meta">
+                          <span>Abertas hoje: {{ exec.suporte_abertas_hoje or 0 }}</span>
+                          <span>Tempo resposta: {{ exec.suporte_tempo_resposta_min or 0 }} min</span>
+                          <span>Resolvidas: {{ exec.suporte_resolvidas or 0 }}</span>
+                      </div>
+                  </div>
+                  <span class="exec-card__metric">{{ exec.suporte_abertas or 0 }}</span>
+              </a>
+              {% endif %}
+              {% if permissoes_usuario.modulo_desenvolvedor %}
+              <a class="exec-card" data-module="desenvolvedor" href="{{ url_for('admin_controle_desenvolvedor') }}">
+                  <span class="exec-card__icon"><i class="fa-solid fa-code"></i></span>
+                  <div>
+                      <strong>Desenvolvedor</strong>
+                      <small>{{ exec.dev_andamento or 0 }} em andamento</small>
+                      <div class="exec-card__meta">
+                          <span>Backlog: {{ exec.dev_backlog or 0 }}</span>
+                          <span>Conclu&iacute;dos no m&ecirc;s: {{ exec.dev_concluidos_mes or 0 }}</span>
+                          <span>Total aberto: {{ exec.dev_abertas or 0 }}</span>
+                      </div>
+                  </div>
+                  <span class="exec-card__metric">{{ exec.dev_abertas or 0 }}</span>
+              </a>
+              {% endif %}
+          </div>
+      </section>
+
+      <section class="admin-hero admin-hero--compact">
+          <h3>Vis&atilde;o consolidada</h3>
+          <p>Uso, reten&ccedil;&atilde;o, assinaturas e estabilidade para apoiar decis&otilde;es r&aacute;pidas.</p>
+      </section>
+
+      <section class="admin-filtros">
+          <div class="filtros-left">
+              <label>Per&iacute;odo</label>
+              <select id="filtroPeriodo">
+                  <option value="dia">Dia</option>
+                  <option value="semana">Semana</option>
+                  <option value="mes">M&ecirc;s</option>
+              </select>
+              <div class="filtros-range">
+                  <label for="filtroDataInicio">De</label>
+                  <input type="date" id="filtroDataInicio" />
+                  <label for="filtroDataFim">At&eacute;</label>
+                  <input type="date" id="filtroDataFim" />
+                  <button id="btnFiltrar" class="btn-primario btn-filtrar"><i class="fa-solid fa-filter"></i> Filtrar</button>
+              </div>
+          </div>
+          <div class="filtros-right">
+              <button id="btnAtualizar" class="btn-primario"><i class="fa-solid fa-rotate"></i> Atualizar</button>
+              <button id="btnRealtime" class="btn-secundario"><i class="fa-solid fa-bolt"></i> Tempo real</button>
+              <button id="btnExportTrialAtivo" class="btn-secundario"><i class="fa-solid fa-file-arrow-down"></i> Baixar trial ativo</button>
+              <button id="btnExportTrialEncerrado" class="btn-secundario"><i class="fa-solid fa-file-circle-xmark"></i> Baixar trial encerrado</button>
+          </div>
+      </section>
+
+      <section class="admin-cards">
+          <div class="card card-kpi">
+              <span class="metric-label">Total de acessos
+                  <span class="metric-help" data-tooltip="Quantidade de eventos de login no per&iacute;odo selecionado." tabindex="0" aria-label="Ajuda: total de acessos">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardTotalViews">0</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Tempo m&eacute;dio de navega&ccedil;&atilde;o
+                  <span class="metric-help" data-tooltip="Tempo m&eacute;dio de sess&atilde;o por usu&aacute;rio no per&iacute;odo." tabindex="0" aria-label="Ajuda: tempo m&eacute;dio de navega&ccedil;&atilde;o">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardTempoMedio">0m</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Sess&otilde;es ativas (5 min)
+                  <span class="metric-help" data-tooltip="Sess&otilde;es com atividade detectada nos &uacute;ltimos 5 minutos." tabindex="0" aria-label="Ajuda: sess&otilde;es ativas">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardSessoesAtivas">0</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">DAU / MAU
+                  <span class="metric-help" data-tooltip="DAU: usu&aacute;rios ativos em 24h. MAU: usu&aacute;rios ativos em 30 dias." tabindex="0" aria-label="Ajuda: DAU e MAU">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardDauMau">0 / 0</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Reten&ccedil;&atilde;o (usu&aacute;rios recorrentes)
+                  <span class="metric-help" data-tooltip="Usu&aacute;rios que retornaram no per&iacute;odo atual e j&aacute; haviam usado o sistema no per&iacute;odo anterior." tabindex="0" aria-label="Ajuda: reten&ccedil;&atilde;o">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardRetencao">0  0%</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Reten&ccedil;&atilde;o 7 dias
+                  <span class="metric-help" data-tooltip="Recorr&ecirc;ncia comparando os &uacute;ltimos 7 dias com os 7 dias anteriores." tabindex="0" aria-label="Ajuda: reten&ccedil;&atilde;o 7 dias">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardRetencao7d">0  0%</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Reten&ccedil;&atilde;o 30 dias
+                  <span class="metric-help" data-tooltip="Recorr&ecirc;ncia comparando os &uacute;ltimos 30 dias com os 30 dias anteriores." tabindex="0" aria-label="Ajuda: reten&ccedil;&atilde;o 30 dias">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardRetencao30d">0  0%</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">P&aacute;ginas por sess&atilde;o
+                  <span class="metric-help" data-tooltip="M&eacute;dia de p&aacute;ginas visitadas por sess&atilde;o no per&iacute;odo." tabindex="0" aria-label="Ajuda: p&aacute;ginas por sess&atilde;o">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardPaginasSessao">0</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Usu&aacute;rios em teste gr&aacute;tis
+                  <span class="metric-help" data-tooltip="Usu&aacute;rios no plano trial ainda n&atilde;o bloqueados." tabindex="0" aria-label="Ajuda: usu&aacute;rios em teste gr&aacute;tis">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardUsuariosTrialGratis">0</strong>
+          </div>
+          <div class="card card-kpi">
+              <span class="metric-label">Usu&aacute;rios com assinatura ativa
+                  <span class="metric-help" data-tooltip="Usu&aacute;rios com assinatura ativa fora do plano trial." tabindex="0" aria-label="Ajuda: usu&aacute;rios com assinatura ativa">
+                      <i class="fa-solid fa-circle-info"></i>
+                  </span>
+              </span>
+              <strong id="cardUsuariosAssinaturaAtiva">0</strong>
+          </div>
+      </section>
+
+      <section class="admin-grid">
+          <div class="box">
+              <h3>P&aacute;ginas mais acessadas</h3>
+              <div id="listaPaginas" class="lista"></div>
+          </div>
+          <div class="box">
+              <h3>Frequ&ecirc;ncia por usu&aacute;rio</h3>
+              <div id="listaUsuarios" class="lista"></div>
+          </div>
+      </section>
+
+      <section class="admin-grid">
+          <div class="box">
+              <h3>Atividade por per&iacute;odo</h3>
+              <div id="graficoSerie" class="grafico"></div>
+              <div id="listaSerie" class="lista"></div>
+          </div>
+          <div class="box">
+              <h3>Usu&aacute;rios ativos no sistema</h3>
+              <div id="listaUsuariosAtivos" class="lista"></div>
+          </div>
+      </section>
+
+      <section class="admin-grid">
+          <div class="box">
+              <h3>Erros por p&aacute;gina (500+)</h3>
+              <div id="listaErros" class="lista"></div>
+          </div>
+      </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/admin_analytics.js', v='20260331-admin-analytics-text-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+  <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

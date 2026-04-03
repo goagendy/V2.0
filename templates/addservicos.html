@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/addservicos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <title>Goagendy - Adicionar serviços</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init header-shift-left">
+
+
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Servi&ccedil;os{% endset %}
+{% include '_app_header.html' %}
+
+<main>
+    <form class="container" method="POST">
+        <img src="{{ url_for('static', filename='icon/icone.png') }}" alt="icone">
+
+        <h2>Adicionar Serviços</h2>
+
+        <h3>Serviço</h3>
+        <input type="text" name="nome" placeholder="Nome do serviço" required>
+
+        <h3>Valor</h3>
+        <input id="valorServico" type="text" name="valor" placeholder="R$ 0,00" required>
+
+        <h3>Tempo de duração (em minutos)</h3>
+        <input
+            id="duracaoServico"
+            type="number"
+            name="duracao"
+            placeholder="Ex: 30"
+            min="5"
+            step="5"
+            required
+        >
+        <p id="resultadoTempo"></p>
+
+        <h3>Comissão do serviço</h3>
+        <div class="comissao-servico-row">
+            <select name="comissao_tipo">
+                <option value="">Sem comissão</option>
+                <option value="PERCENTUAL">Percentual (%)</option>
+                <option value="VALOR">Valor (R$)</option>
+            </select>
+            <input type="text" name="comissao_valor" placeholder="Ex: 10 ou 15,50">
+        </div>
+
+        <h3>Categoria</h3>
+        <select name="categoria_id" id="categoriaServico">
+            <option value="">Sem categoria</option>
+            {% for categoria in categorias %}
+            <option value="{{ categoria.id }}">{{ categoria.nome }}</option>
+            {% endfor %}
+        </select>
+        <a class="link-categoria" href="{{ url_for('servicos_categorias') }}">
+            Gerenciar categorias
+        </a>
+
+        <button type="submit" class="btn-salvar-servicos">
+            Salvar
+        </button>
+    </form>
+</main>
+
+<script src="{{ url_for('static', filename='js/addservicos.js', v='20260302-addservicos-fix1') }}"></script>
+
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

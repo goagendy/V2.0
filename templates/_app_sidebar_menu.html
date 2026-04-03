@@ -1,0 +1,235 @@
+<ul class="menu-accordion" data-padronizado="1">
+    <li class="menu-group is-open" data-menu-group="sistema">
+        <div class="menu-group__header">
+            <span class="menu-group__title">Sistema</span>
+            <button class="menu-group__toggle" type="button" data-menu-toggle aria-expanded="true" aria-controls="menu-submenu-sistema" aria-label="Alternar secao Sistema">
+                <i class="fa-solid fa-chevron-down menu-group__arrow" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="menu-submenu-shell">
+            <div class="menu-submenu" id="menu-submenu-sistema" data-menu-submenu aria-hidden="false">
+                <a href="{{ url_for('init') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-house"></i></span>
+                    <span class="menu-link__label">Home</span>
+                </a>
+                {% if permissoes_usuario is defined and permissoes_usuario.agenda %}
+                <a href="{{ url_for('agenda') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-calendar-days"></i></span>
+                    <span class="menu-link__label">Agenda</span>
+                    {% if header_menu_badges.agenda %}
+                    <span class="menu-link__badge">{{ header_menu_badges.agenda }}</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.central_notificacoes %}
+                <a href="{{ url_for('notificacoes_centro_page') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-bell"></i></span>
+                    <span class="menu-link__label">Central de notificacoes</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.tutorial %}
+                <a href="{{ url_for('tutorial') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <span class="menu-link__label">Tutorial</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </li>
+
+    <li class="menu-group is-open" data-menu-group="gestao">
+        <div class="menu-group__header">
+            <span class="menu-group__title">Gest&atilde;o</span>
+            <button class="menu-group__toggle" type="button" data-menu-toggle aria-expanded="true" aria-controls="menu-submenu-gestao" aria-label="Alternar secao Gestao">
+                <i class="fa-solid fa-chevron-down menu-group__arrow" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="menu-submenu-shell">
+            <div class="menu-submenu" id="menu-submenu-gestao" data-menu-submenu aria-hidden="false">
+                {% if permissoes_usuario is defined and permissoes_usuario.clientes %}
+                <a href="{{ url_for('clientes') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-user-group"></i></span>
+                    <span class="menu-link__label">Clientes</span>
+                    {% if header_menu_badges.clientes %}
+                    <span class="menu-link__badge">{{ header_menu_badges.clientes }}</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.crm %}
+                <a href="{{ url_for('crm') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-users"></i></span>
+                    <span class="menu-link__label">CRM</span>
+                    {% if header_menu_badges.crm %}
+                    <span class="menu-link__badge">{{ header_menu_badges.crm }}</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.checkout %}
+                <a href="{{ url_for('checkout') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-cash-register"></i></span>
+                    <span class="menu-link__label">Check-out</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.servicos %}
+                <a href="{{ url_for('servicos') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-scissors"></i></span>
+                    <span class="menu-link__label">Servi&ccedil;os</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.relatorios %}
+                <a href="{{ url_for('relatorios') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-chart-line"></i></span>
+                    <span class="menu-link__label">Relat&oacute;rios</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.dashboard %}
+                <a href="{{ url_for('dashboard') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-chart-pie"></i></span>
+                    <span class="menu-link__label">Dashboard</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.despesas %}
+                <a href="{{ url_for('despesas') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-wallet"></i></span>
+                    <span class="menu-link__label">Despesas</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </li>
+
+    {% set possui_modulos_comando = (
+        permissoes_usuario is defined and (
+            permissoes_usuario.modulo_vendas
+            or permissoes_usuario.modulo_marketing
+            or permissoes_usuario.modulo_suporte
+            or permissoes_usuario.modulo_dashboard_executivo
+            or permissoes_usuario.modulo_desenvolvedor
+            or permissoes_usuario.admin
+            or (permissoes_usuario.controle and pode_ver_controle_admin)
+        )
+    ) %}
+    {% if possui_modulos_comando %}
+    <li class="menu-group is-open" data-menu-group="comando">
+        <div class="menu-group__header">
+            <span class="menu-group__title">Comando</span>
+            <button class="menu-group__toggle" type="button" data-menu-toggle aria-expanded="true" aria-controls="menu-submenu-comando" aria-label="Alternar secao Comando">
+                <i class="fa-solid fa-chevron-down menu-group__arrow" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="menu-submenu-shell">
+            <div class="menu-submenu" id="menu-submenu-comando" data-menu-submenu aria-hidden="false">
+                {% if permissoes_usuario is defined and permissoes_usuario.modulo_vendas %}
+                <a href="{{ url_for('admin_controle_vendas') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="menu-link__label">Vendas</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.modulo_marketing %}
+                <a href="{{ url_for('admin_controle_marketing') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="menu-link__label">Marketing</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.modulo_suporte %}
+                <a href="{{ url_for('admin_controle_suporte') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-headset"></i></span>
+                    <span class="menu-link__label">Suporte Operacional</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.modulo_dashboard_executivo %}
+                <a href="{{ url_for('admin_controle_dashboard') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-chart-line"></i></span>
+                    <span class="menu-link__label">Dashboard Executivo</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.modulo_desenvolvedor %}
+                <a href="{{ url_for('admin_controle_desenvolvedor') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-code"></i></span>
+                    <span class="menu-link__label">Desenvolvedor</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.admin %}
+                <a href="{{ url_for('config_usuarios') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-users-gear"></i></span>
+                    <span class="menu-link__label">Admin</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario is defined and permissoes_usuario.controle and pode_ver_controle_admin %}
+                <a href="{{ url_for('admin_controle') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-grid-2"></i></span>
+                    <span class="menu-link__label">Hub de Comando</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </li>
+    {% endif %}
+
+    {% if permissoes_usuario is defined and permissoes_usuario.configuracoes %}
+    <li class="menu-group is-open" data-menu-group="configuracao">
+        <div class="menu-group__header">
+            <span class="menu-group__title">Configura&ccedil;&atilde;o</span>
+            <button class="menu-group__toggle" type="button" data-menu-toggle aria-expanded="true" aria-controls="menu-submenu-configuracao" aria-label="Alternar secao Configuracao">
+                <i class="fa-solid fa-chevron-down menu-group__arrow" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="menu-submenu-shell">
+            <div class="menu-submenu" id="menu-submenu-configuracao" data-menu-submenu aria-hidden="false">
+                <a href="{{ url_for('configuracao') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-sliders"></i></span>
+                    <span class="menu-link__label">Configura&ccedil;&otilde;es</span>
+                </a>
+                {% if permissoes_usuario.config_profissionais %}
+                <a href="{{ url_for('config_profissionais') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-user-tie"></i></span>
+                    <span class="menu-link__label">Profissionais</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.config_horarios %}
+                <a href="{{ url_for('config_horarios') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-clock"></i></span>
+                    <span class="menu-link__label">Hor&aacute;rios</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.config_status %}
+                <a href="{{ url_for('config_status') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-list-check"></i></span>
+                    <span class="menu-link__label">Status de Agendamentos</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.config_notificacoes %}
+                <a href="{{ url_for('config_notificacoes') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-message"></i></span>
+                    <span class="menu-link__label">Notifica&ccedil;&otilde;es</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.config_comissoes %}
+                <a href="{{ url_for('config_comissoes') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-percent"></i></span>
+                    <span class="menu-link__label">Comiss&otilde;es</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.config_empresa %}
+                <a href="{{ url_for('config_empresa') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-building"></i></span>
+                    <span class="menu-link__label">Empresa</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.admin %}
+                <a href="{{ url_for('config_usuarios') }}">
+                    <span class="menu-link__icon"><i class="fa-solid fa-user-shield"></i></span>
+                    <span class="menu-link__label">Admin</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.controle and pode_ver_controle_admin %}
+                <a href="{{ url_for('admin_controle') }}" target="_blank" rel="noopener noreferrer">
+                    <span class="menu-link__icon"><i class="fa-solid fa-chart-line"></i></span>
+                    <span class="menu-link__label">Controle</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </li>
+    {% endif %}
+</ul>

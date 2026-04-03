@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Comissões</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/config_comissoes.css', v='20260302-no-bg-animation-2') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1">
+
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+  {% set app_header_title_html %}Comissões{% endset %}
+{% include '_app_header.html' %}
+
+<main class="comissoes-container">
+        <section class="comissao-form">
+            <h2>Registrar Comissão por Serviço</h2>
+
+            <div class="grid-form">
+                <div class="campo">
+                    <label for="profissionalSelect">Profissional</label>
+                    <select id="profissionalSelect"></select>
+                </div>
+
+                <div class="campo">
+                    <label for="servicoSelect">Serviço</label>
+                    <select id="servicoSelect"></select>
+                </div>
+
+                <div class="campo">
+                    <label for="tipoComissao">Tipo</label>
+                    <select id="tipoComissao">
+                        <option value="PERCENTUAL">Percentual (%)</option>
+                        <option value="VALOR">Valor fixo (R$)</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="valorComissao">Valor</label>
+                    <input id="valorComissao" type="text" placeholder="Ex: 10 ou 25,50">
+                </div>
+            </div>
+
+            <button class="btn-salvar" id="btnSalvarComissao">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar comissão
+            </button>
+        </section>
+
+        <section class="comissoes-lista">
+            <h3>Comissões cadastradas</h3>
+            <div id="comissoesLista" class="lista-cards"></div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/config_comissoes.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260302-no-floating-logo-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

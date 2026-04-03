@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Trial Expirado</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <style>
+        :root {
+            --bg-1: #0b1120;
+            --bg-2: #121a2b;
+            --panel: rgba(18, 26, 43, 0.92);
+            --text: #f4f7ff;
+            --muted: #aab6cf;
+            --cta: #d1b16a;
+            --cta-hover: #b88a33;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 20% 20%, rgba(28, 69, 177, 0.24), transparent 45%),
+                radial-gradient(circle at 80% 15%, rgba(209, 177, 106, 0.18), transparent 40%),
+                linear-gradient(145deg, var(--bg-1), var(--bg-2));
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        .card {
+            width: min(560px, 100%);
+            background: var(--panel);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+        }
+        .logo {
+            width: 84px;
+            display: block;
+            margin: 0 auto 16px;
+        }
+        h1 {
+            margin: 0;
+            text-align: center;
+            font-size: clamp(24px, 3.4vw, 34px);
+            line-height: 1.15;
+        }
+        p {
+            margin: 14px 0 0;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.5;
+            font-size: 16px;
+        }
+        .actions {
+            margin-top: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .actions form { margin: 0; }
+        .btn {
+            text-decoration: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all .2s ease;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--cta);
+            color: #111827;
+            border: 0;
+        }
+        .btn-primary:hover { background: var(--cta-hover); }
+        .btn-ghost {
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            color: #ffffff;
+            background: transparent;
+        }
+        .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img class="logo" src="{{ url_for('static', filename='icon/icone.png') }}" alt="Goagendy">
+        <h1>Seu período de teste terminou</h1>
+        <p>
+            Seu acesso foi bloqueado porque o trial gratuito expirou.
+            Para continuar usando a agenda e todos os recursos, escolha um plano.
+        </p>
+        <div class="actions">
+            <a class="btn btn-primary" href="{{ checkout_url }}">Assinar agora</a>
+            <form method="post" action="{{ url_for('logout') }}">
+                <button type="submit" class="btn btn-ghost">Sair</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
+

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Servi&ccedil;os</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicos.css', v='20260317-servicos-modal-6') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init modal-shell header-shift-left">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Servi&ccedil;os{% endset %}
+{% include '_app_header.html' %}
+
+<main class="conteudo">
+        <section class="services-hero">
+            <div class="services-hero__title">
+                <span class="services-hero__eyebrow">Central de Gest&atilde;o</span>
+                <h2>Gest&atilde;o de Servi&ccedil;os</h2>
+                <p>Centralize o cadastro, organiza&ccedil;&atilde;o e controle dos servi&ccedil;os oferecidos pela sua empresa.</p>
+            </div>
+            <div class="services-hero__summary">
+                <div class="summary-card">
+                    <span class="summary-label">Status geral</span>
+                    <strong>{{ status_geral }}</strong>
+                    <span class="summary-note">{{ status_nota }}</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-label">Dica r&aacute;pida</span>
+                    <strong>{{ dica_titulo }}</strong>
+                    <span class="summary-note">{{ dica_nota }}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="services-kpis">
+            <article class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div>
+                    <span class="kpi-label">Total de servi&ccedil;os</span>
+                    <strong class="kpi-value">{{ total_servicos }}</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <span class="kpi-label">Servi&ccedil;os ativos</span>
+                    <strong class="kpi-value">{{ total_servicos_ativos }}</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <div>
+                    <span class="kpi-label">Categorias</span>
+                    <strong class="kpi-value">{{ total_categorias }}</strong>
+                </div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+                <div>
+                    <span class="kpi-label">Ticket m&eacute;dio</span>
+                    <strong class="kpi-value">{{ ticket_medio_fmt }}</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="services-actions">
+            <div class="section-header">
+                <div>
+                    <h3>A&ccedil;&otilde;es principais</h3>
+                    <p>Crie, edite e organize seus servi&ccedil;os com poucos cliques.</p>
+                </div>
+            </div>
+            <section class="containercads">
+                <article class="cads1 featured-card">
+                    <i class="fa-solid fa-plus"></i>
+                    <div class="cateajuste">
+                        <h2>Novo servi&ccedil;o</h2>
+                        <h4>Cadastre um servi&ccedil;o com pre&ccedil;o e dura&ccedil;&atilde;o</h4>
+                    </div>
+                    <a class="card-btn" href="{{ url_for('servicos_novo') }}">
+                        Cadastrar servi&ccedil;o
+                    </a>
+                </article>
+
+                <article class="cads2">
+                    <i class="fa-solid fa-list-check"></i>
+                    <div class="cateajuste">
+                        <h2>Meus servi&ccedil;os</h2>
+                        <h4>Edite, exclua ou revise seus servi&ccedil;os</h4>
+                    </div>
+                    <a class="card-btn" href="{{ url_for('servicos_meus') }}">
+                        Ver servi&ccedil;os
+                    </a>
+                </article>
+
+                <article class="cads3">
+                    <i class="fa-solid fa-tag"></i>
+                    <div class="cateajuste">
+                        <h2>Categorias</h2>
+                        <h4>Organize seus servi&ccedil;os por tipo</h4>
+                    </div>
+                    <a class="card-btn" href="{{ url_for('servicos_categorias') }}">
+                        Gerenciar categorias
+                    </a>
+                </article>
+            </section>
+        </section>
+
+        <section class="services-insights">
+            <article class="insight-card">
+                <h4>Ajuda r&aacute;pida</h4>
+                <ul>
+                    <li>Cadastre servi&ccedil;os com nome e dura&ccedil;&atilde;o claros.</li>
+                    <li>Use categorias para facilitar filtros e relat&oacute;rios.</li>
+                    <li>Mantenha pre&ccedil;os atualizados para evitar diverg&ecirc;ncias.</li>
+                </ul>
+            </article>
+            <article class="insight-card">
+                <h4>Dicas inteligentes</h4>
+                <ul>
+                    <li>Crie pacotes para aumentar o ticket m&eacute;dio.</li>
+                    <li>Destaque servi&ccedil;os mais rent&aacute;veis na agenda.</li>
+                    <li>Padronize a nomenclatura dos servi&ccedil;os.</li>
+                </ul>
+            </article>
+            <article class="insight-card">
+                <h4>Resumo do uso</h4>
+                <div class="insight-metrics">
+                    <div>
+                        <span class="metric-label">&Uacute;ltimo servi&ccedil;o criado</span>
+                        <strong class="metric-value">{{ ultimo_servico_nome }}</strong>
+                    </div>
+                    <div>
+                        <span class="metric-label">Categoria mais usada</span>
+                        <strong class="metric-value">{{ categoria_top_nome }}</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/servicos.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+    <div id="support-modal" class="support-modal" aria-hidden="true">
+        <div class="support-modal__backdrop" data-support-close="true"></div>
+        <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+            <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="support-modal__header">
+                <div class="support-modal__icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <h3 id="supportTitle">Suporte Goagendy</h3>
+                    <p>Como prefere falar com a gente?</p>
+                </div>
+            </div>
+
+            <div class="support-modal__actions">
+                <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+                    <i class="fa-solid fa-envelope"></i>
+                    E-mail
+                </a>
+                <a class="support-action" href="#" data-support-hours="true">
+                    <i class="fa-solid fa-clock"></i>
+                    Hor&aacute;rios
+                </a>
+            </div>
+
+            <div class="support-modal__hours" id="supportHours">
+                Seg a Sex &bull; 08h &agrave;s 18h
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+        <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+        <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="confirm-modal__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle">Confirmar a&ccedil;&atilde;o</h3>
+            <p id="confirmMessage">Tem certeza?</p>
+            <div class="confirm-modal__actions">
+                <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+                <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

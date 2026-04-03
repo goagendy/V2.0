@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+  <title>Goagendy - Central de Notificações</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css', v='20260303-init-cards-wide-5') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notificacoes_centro.css', v='20260326-noti-mobile-stack-1') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+</head>
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1">
+  {% set app_header_title_html %}Central de Notificações{% endset %}
+{% include '_app_header.html' %}
+
+<main class="conteudo noti-page">
+    <section class="noti-toolbar">
+      <div class="noti-filtros">
+        <button type="button" data-box="inbox" class="ativo">Todas</button>
+        <button type="button" data-box="unread">Não lidas</button>
+        <button type="button" data-box="archived">Arquivadas</button>
+      </div>
+      <div class="noti-filtros-sec">
+        <select id="notiPriority">
+          <option value="">Prioridade (todas)</option>
+          <option value="high">Alta</option>
+          <option value="medium">Média</option>
+          <option value="low">Baixa</option>
+        </select>
+        <select id="notiCategory">
+          <option value="">Categoria (todas)</option>
+          <option value="clientes">Clientes</option>
+          <option value="financeiro">Financeiro</option>
+          <option value="relatorio">Relatório</option>
+          <option value="sistema">Sistema</option>
+        </select>
+        <input id="notiBusca" type="text" placeholder="Buscar notificação...">
+        <button type="button" id="notiRefresh">Atualizar</button>
+        <button type="button" id="notiReadAll">Marcar todas como lidas</button>
+      </div>
+    </section>
+
+    <section class="noti-layout">
+      <aside class="noti-list-pane">
+        <div id="notiList" class="noti-list"></div>
+        <div class="noti-pagination">
+          <button type="button" id="notiPrev">Anterior</button>
+          <span id="notiPageInfo">1/1</span>
+          <button type="button" id="notiNext">Próximo</button>
+        </div>
+      </aside>
+      <article class="noti-detail-pane" id="notiDetail">
+        <div class="noti-detail-empty">Selecione uma notificação para visualizar.</div>
+      </article>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+  <script src="{{ url_for('static', filename='js/init.js', v='20260326-header-back-fix-1') }}"></script>
+  <script src="{{ url_for('static', filename='js/notificacoes_centro.js', v='20260303-inbox-2') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

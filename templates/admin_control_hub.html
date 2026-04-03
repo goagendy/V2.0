@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Hub Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_control_hub.css', v='20260326-admin-hub-2') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260327-global-header-6') }}">
+</head>
+<body class="menu-parity-init admin-header-parity">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_link = url_for('admin_controle') %}
+    {% set app_header_back_href = url_for('configuracao') %}
+    {% set app_header_back_force_fallback = true %}
+    {% set app_header_show_workspace = false %}
+    {% set app_header_show_quick = false %}
+    {% set app_header_title_html %}Controle Admin{% endset %}
+    {% include '_app_header.html' %}
+
+    <section class="admin-hub-topbar">
+        <div class="admin-hub-topbar__content">
+            <div class="admin-hub-topbar__context">
+                <span class="admin-hub-topbar__eyebrow">Central Admin</span>
+                <strong class="admin-hub-topbar__title">Centro de comando</strong>
+                <p>Entrada principal para navegar entre leitura executiva, operacao de tickets e controles internos sem misturar contexto.</p>
+            </div>
+            <div class="admin-hub-actions">
+                <a class="admin-hub-btn admin-hub-btn--ghost" href="{{ url_for('config_usuarios') }}">
+                    <i class="fa-solid fa-users-gear"></i> Usuarios
+                </a>
+                <form method="post" action="{{ url_for('admin_logout') }}">
+                    <button type="submit" class="admin-hub-btn admin-hub-btn--danger">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sair do ADM
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <main class="admin-hub-page">
+        <section class="admin-hub-hero">
+            <span class="admin-hub-eyebrow">Hub administrativo</span>
+            <h2>Entre na camada certa para decidir, operar e escalar.</h2>
+            <p>O hub admin concentra a navegacao principal para manter a operacao organizada: estrategia no dashboard, atendimento no service desk e controles internos em fluxos dedicados.</p>
+        </section>
+
+        <section class="admin-hub-grid">
+            <a class="admin-module-card admin-module-card--executive" href="{{ url_for('admin_controle_dashboard') }}">
+                <div class="admin-module-card__icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="admin-module-card__copy">
+                    <span class="admin-module-card__eyebrow">Modulo 01</span>
+                    <h3>Dashboard Executivo</h3>
+                    <p>Visao estrategica da plataforma com KPIs globais, crescimento, retencao, uso do sistema, assinaturas, estabilidade e historico.</p>
+                </div>
+                <div class="admin-module-card__footer">
+                    <span>KPIs globais, DAU/MAU, performance, estabilidade</span>
+                    <strong>Abrir analise <i class="fa-solid fa-arrow-right"></i></strong>
+                </div>
+            </a>
+
+            <a class="admin-module-card admin-module-card--support" href="{{ url_for('admin_controle_suporte') }}">
+                <div class="admin-module-card__icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div class="admin-module-card__copy">
+                    <span class="admin-module-card__eyebrow">Modulo 02</span>
+                    <h3>Suporte Operacional</h3>
+                    <p>Central de atendimento com fila de conversas, historico completo, respostas do admin, automacao, priorizacao e acoes diretas na conta do cliente.</p>
+                </div>
+                <div class="admin-module-card__footer">
+                    <span>Tickets, conversa, status, prioridade, acoes da conta</span>
+                    <strong>Abrir central <i class="fa-solid fa-arrow-right"></i></strong>
+                </div>
+            </a>
+        </section>
+
+        <section class="admin-hub-notes">
+            <article class="admin-hub-note">
+                <span class="admin-hub-note__label">Diretriz</span>
+                <h3>Analise separada da execucao</h3>
+                <p>O dashboard ficou reservado para leitura estrategica. O atendimento agora mora em uma central dedicada, mais proxima do fluxo real de suporte.</p>
+            </article>
+            <article class="admin-hub-note">
+                <span class="admin-hub-note__label">Escalabilidade</span>
+                <h3>Base pronta para crescer</h3>
+                <p>Essa estrutura facilita evoluir com mais modulos internos depois, sem transformar o painel em uma pagina unica carregada de informacao.</p>
+            </article>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+</html>

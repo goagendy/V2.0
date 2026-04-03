@@ -1,0 +1,310 @@
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Desenvolvedor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_development_hub.css', v='20260331-development-ops-4') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260327-global-header-6') }}">
+</head>
+<body class="menu-parity-init dev-hub-page" data-dev-default-responsavel="{{ dev_default_responsavel_id }}">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Desenvolvedor{% endset %}
+    {% include '_app_header.html' %}
+
+    <main class="dev-shell">
+        <section class="dev-command">
+            <div class="dev-command__copy">
+                <span class="dev-eyebrow">Gest&atilde;o t&eacute;cnica</span>
+                <h2>Crie, priorize e mova o que o time precisa fazer agora.</h2>
+                <p>O m&oacute;dulo do desenvolvedor foi transformado em um sistema operacional para bugs, tarefas, integra&ccedil;&otilde;es e deploys.</p>
+            </div>
+
+            <div class="dev-command__nav">
+                <a class="dev-nav-link" href="{{ url_for('init') }}"><i class="fa-solid fa-house"></i> Central de Comando</a>
+                <a class="dev-nav-link" href="{{ url_for('init') }}"><i class="fa-solid fa-sliders"></i> Init</a>
+                {% if permissoes_usuario.modulo_dashboard_executivo %}
+                <a class="dev-nav-link" href="{{ url_for('admin_controle_dashboard') }}"><i class="fa-solid fa-chart-line"></i> Dashboard Executivo</a>
+                {% endif %}
+                {% if permissoes_usuario.admin %}
+                <a class="dev-nav-link" href="{{ url_for('config_usuarios') }}"><i class="fa-solid fa-users-gear"></i> Admin</a>
+                {% endif %}
+            </div>
+
+            <div class="dev-command__actions">
+                <button type="button" class="dev-primary-btn" data-dev-new-type="bug">
+                    <i class="fa-solid fa-bug"></i>
+                    Novo Bug
+                </button>
+                <button type="button" class="dev-secondary-btn" data-dev-new-type="tarefa">
+                    <i class="fa-solid fa-list-check"></i>
+                    Nova Tarefa
+                </button>
+                <button type="button" class="dev-secondary-btn" data-dev-new-type="integracao">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    Nova Integra&ccedil;&atilde;o
+                </button>
+                <button type="button" class="dev-secondary-btn" data-dev-new-type="deploy">
+                    <i class="fa-solid fa-rocket"></i>
+                    Novo Deploy
+                </button>
+            </div>
+        </section>
+
+        <section class="dev-summary-grid">
+            <article class="dev-summary-card">
+                <span>Backlog</span>
+                <strong id="devSummaryBacklog">0</strong>
+                <small>Itens aguardando an&aacute;lise ou prioriza&ccedil;&atilde;o.</small>
+            </article>
+            <article class="dev-summary-card">
+                <span>Cr&iacute;ticos</span>
+                <strong id="devSummaryCritical">0</strong>
+                <small>Itens que exigem rea&ccedil;&atilde;o imediata do time.</small>
+            </article>
+            <article class="dev-summary-card">
+                <span>Em desenvolvimento</span>
+                <strong id="devSummaryInProgress">0</strong>
+                <small>Trabalhos em execu&ccedil;&atilde;o neste momento.</small>
+            </article>
+            <article class="dev-summary-card">
+                <span>Conclu&iacute;dos</span>
+                <strong id="devSummaryDone">0</strong>
+                <small>Itens finalizados e validados no fluxo t&eacute;cnico.</small>
+            </article>
+        </section>
+
+        <section class="dev-board-panel">
+            <div class="dev-panel-head">
+                <div>
+                    <span class="dev-eyebrow">Kanban t&eacute;cnico</span>
+                    <h3>Quadro operacional</h3>
+                </div>
+                <div class="dev-panel-head__hint">
+                    <i class="fa-solid fa-hand"></i>
+                    Arraste os cards para mudar o status.
+                </div>
+            </div>
+            <div class="dev-board" id="devBoard"></div>
+        </section>
+
+        <section class="dev-control-grid">
+            <article class="dev-table-panel">
+                <div class="dev-panel-head dev-panel-head--stack">
+                    <div>
+                        <span class="dev-eyebrow">Controle</span>
+                        <h3>Itens t&eacute;cnicos</h3>
+                    </div>
+                    <div class="dev-filters">
+                        <label class="dev-search-field">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="devFilterSearch" placeholder="Buscar por t&iacute;tulo, descri&ccedil;&atilde;o, tags ou p&aacute;gina">
+                        </label>
+                        <label>
+                            <span>Respons&aacute;vel</span>
+                            <select id="devFilterResponsible">
+                                <option value="">Todos</option>
+                                {% for responsavel in dev_responsaveis %}
+                                <option value="{{ responsavel.id }}">{{ responsavel.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Prioridade</span>
+                            <select id="devFilterPriority">
+                                <option value="todos">Todas</option>
+                                {% for item in dev_item_priority_options %}
+                                <option value="{{ item.key }}">{{ item.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Tipo</span>
+                            <select id="devFilterType">
+                                <option value="todos">Todos</option>
+                                {% for item in dev_item_type_options %}
+                                <option value="{{ item.key }}">{{ item.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Status</span>
+                            <select id="devFilterStatus">
+                                <option value="todos">Todos</option>
+                                {% for item in dev_item_status_options %}
+                                <option value="{{ item.key }}">{{ item.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <button type="button" class="dev-secondary-btn" id="devRefreshBtn">
+                            <i class="fa-solid fa-rotate"></i>
+                            Atualizar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dev-table-wrap">
+                    <table class="dev-table">
+                        <thead>
+                            <tr>
+                                <th>T&iacute;tulo</th>
+                                <th>Tipo</th>
+                                <th>Prioridade</th>
+                                <th>Respons&aacute;vel</th>
+                                <th>Status</th>
+                                <th>P&aacute;gina</th>
+                                <th>Atualiza&ccedil;&atilde;o</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="devTableBody">
+                            <tr>
+                                <td colspan="8" class="dev-table__empty">Carregando itens t&eacute;cnicos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <aside class="dev-side-panel">
+                <div class="dev-panel-head">
+                    <div>
+                        <span class="dev-eyebrow">Hist&oacute;rico</span>
+                        <h3>Log recente</h3>
+                    </div>
+                </div>
+                <div class="dev-log-list" id="devLogList">
+                    <div class="dev-empty-card">
+                        <strong>Sem atividade ainda</strong>
+                        <p>O hist&oacute;rico aparece assim que o time come&ccedil;ar a operar o quadro.</p>
+                    </div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <div class="dev-modal" id="devModal" aria-hidden="true">
+        <div class="dev-modal__backdrop" data-dev-modal-close="1"></div>
+        <div class="dev-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+            <button type="button" class="dev-modal__close" data-dev-modal-close="1" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="dev-modal__header">
+                <span class="dev-eyebrow">Item t&eacute;cnico</span>
+                <h3 id="devModalTitle">Novo Item</h3>
+                <p>Registre o contexto principal para colocar o trabalho no fluxo imediatamente.</p>
+            </div>
+
+            <form id="devForm" class="dev-form">
+                <input type="hidden" id="devItemId">
+
+                <div class="dev-form__grid dev-form__grid--two">
+                    <label>
+                        <span>T&iacute;tulo</span>
+                        <input type="text" id="devTitulo" placeholder="Ex: Bug no checkout mobile" required>
+                    </label>
+                    <label>
+                        <span>Tipo</span>
+                        <select id="devTipo" required>
+                            {% for item in dev_item_type_options %}
+                            <option value="{{ item.key }}">{{ item.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+
+                <label>
+                    <span>Descri&ccedil;&atilde;o</span>
+                    <textarea id="devDescricao" rows="5" placeholder="Explique o problema, o objetivo da tarefa ou o contexto da integra&ccedil;&atilde;o." required></textarea>
+                </label>
+
+                <div class="dev-form__grid dev-form__grid--four">
+                    <label>
+                        <span>Prioridade</span>
+                        <select id="devPrioridade" required>
+                            {% for item in dev_item_priority_options %}
+                            <option value="{{ item.key }}">{{ item.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Respons&aacute;vel</span>
+                        <select id="devResponsavel">
+                            <option value="">Sem respons&aacute;vel</option>
+                            {% for responsavel in dev_responsaveis %}
+                            <option value="{{ responsavel.id }}">{{ responsavel.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Status</span>
+                        <select id="devStatus" required>
+                            {% for item in dev_item_status_options %}
+                            <option value="{{ item.key }}">{{ item.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Origem</span>
+                        <select id="devOrigem">
+                            {% for item in dev_item_origin_options %}
+                            <option value="{{ item.key }}">{{ item.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+
+                <div class="dev-form__grid dev-form__grid--three">
+                    <label>
+                        <span>P&aacute;gina afetada</span>
+                        <select id="devPaginaAfetada">
+                            <option value="">N&atilde;o definida</option>
+                            {% for item in dev_item_page_options %}
+                            <option value="{{ item.key }}">{{ item.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Prazo</span>
+                        <input type="date" id="devPrazo">
+                    </label>
+                    <label class="dev-form__hint-card">
+                        <span>Regra do fluxo</span>
+                        <small>Itens em desenvolvimento, valida&ccedil;&atilde;o ou conclu&iacute;dos precisam de respons&aacute;vel.</small>
+                    </label>
+                </div>
+
+                <label>
+                    <span>Tags</span>
+                    <input type="text" id="devTags" list="devTagSuggestions" placeholder="Frontend, Backend, Integracao, Urgente">
+                </label>
+
+                <div class="dev-form__actions">
+                    <button type="button" class="dev-secondary-btn" data-dev-modal-close="1">Cancelar</button>
+                    <button type="submit" class="dev-primary-btn" id="devSubmitBtn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Salvar item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <datalist id="devTagSuggestions">
+        {% for tag in dev_item_tag_suggestions %}
+        <option value="{{ tag }}"></option>
+        {% endfor %}
+    </datalist>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260324-solicitacoes-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin_development_hub.js', v='20260331-development-ops-2') }}"></script>
+</body>
+</html>

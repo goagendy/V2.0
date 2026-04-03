@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Cliente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cliente_portal.css', v='20260325-portal-16') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="portal-page">
+    <div class="cad-bg" aria-hidden="true">
+        <span class="cad-orb orb-1"></span>
+        <span class="cad-orb orb-2"></span>
+        <span class="cad-orb orb-3"></span>
+        <span class="cad-orb orb-4"></span>
+        <span class="cad-grid"></span>
+        <span class="cad-particle p1"></span>
+        <span class="cad-particle p2"></span>
+        <span class="cad-particle p3"></span>
+        <span class="cad-particle p4"></span>
+        <span class="cad-particle p5"></span>
+        <span class="cad-particle p6"></span>
+    </div>
+    <div class="portal-shell">
+        <div class="portal-topbar">
+            <div class="portal-topbar-spacer" aria-hidden="true"></div>
+            <div class="portal-brand">
+                <h1>{{ empresa_dados.nome_fantasia if empresa_dados else empresa }}</h1>
+                <span>Olá, {{ cliente_nome or 'Cliente' }}</span>
+            </div>
+            <form class="portal-logout" method="POST" action="{{ url_for('cliente_portal_logout', empresa=empresa) }}">
+                <button type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+            </form>
+        </div>
+
+        <main class="portal-content">
+            <section class="portal-hero">
+                <h2>Bem-vindo ao seu portal</h2>
+                <p>Escolha o que deseja fazer hoje.</p>
+            </section>
+
+            <section class="portal-actions">
+                <a class="portal-card" href="{{ url_for('cliente_portal_agendar', empresa=empresa) }}">
+                    <h3>Agendar horário</h3>
+                    <p>Escolha serviço, profissional e horário disponível.</p>
+                    <span class="portal-cta"><i class="fa-solid fa-calendar-check"></i> Agendar agora</span>
+                </a>
+                <a class="portal-card portal-card--secondary" href="{{ url_for('cliente_portal_agendamentos', empresa=empresa) }}">
+                    <h3>Meus agendamentos</h3>
+                    <p>Veja seus horários e faça check-in quando precisar.</p>
+                    <span class="portal-cta"><i class="fa-solid fa-list-check"></i> Ver meus horários</span>
+                </a>
+            </section>
+        </main>
+
+        <div class="portal-footer">Portal exclusivo para clientes do estabelecimento.</div>
+    </div>
+</body>
+</html>
+

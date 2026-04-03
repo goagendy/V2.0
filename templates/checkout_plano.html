@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Goagendy - Checkout do Plano</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=20260306-landing-logo-pro" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}?v=20260326-checkout-planos-1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css', v='20260306-toast-responsive-2') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sora:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="checkout-public">
+    <div class="ambient" aria-hidden="true">
+      <span class="blob blob-1"></span>
+      <span class="blob blob-2"></span>
+      <span class="blob blob-3"></span>
+      <span class="grid"></span>
+    </div>
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="/">
+          <img src="/static/icon/icone.png" alt="Goagendy" />
+        </a>
+        <div class="checkout-head-meta" aria-label="Informacoes de seguranca do checkout">
+          <span>Pagamento seguro</span>
+          <span>Ativacao rapida</span>
+          <span>Suporte humano</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section checkout-public-section">
+        <div class="container">
+          <section class="plan-selector plan-selector--landing">
+            {% if test_mode %}
+            <div class="plan-alert plan-alert--test">
+              <strong>Modo de teste ativado</strong>
+              <div>Valores simbolicos para validacao do pagamento.</div>
+            </div>
+            {% endif %}
+
+            <div class="plan-selector__copy">
+              <span class="plan-label">{% if plano_selecionado %}Plano selecionado{% else %}Escolha seu plano{% endif %}</span>
+              <h2>{% if plano_selecionado %}Assinatura escolhida{% else %}Selecione a assinatura ideal{% endif %}</h2>
+              <p>
+                {% if plano_selecionado %}
+                Confirme o plano e finalize o pagamento com seguranca.
+                {% else %}
+                Compare os planos e finalize o pagamento. O cadastro sera liberado por e-mail.
+                {% endif %}
+              </p>
+              <div class="checkout-intro-points">
+                <span>Pix e cartao</span>
+                <span>Comprovante por e-mail</span>
+                <span>Ambiente protegido</span>
+              </div>
+            </div>
+
+            <form class="plan-selector__form" method="post" action="/checkout/assinar">
+              <div class="checkout-public-grid">
+                <aside class="checkout-public-left">
+                  <div class="plan-summary">
+                    <h3>Resumo do plano</h3>
+                    <span id="selectedPlanBadge" class="plan-badge" {% if not (plano_selecionado and plano_selecionado.id == "medio") %}style="display:none;"{% endif %}>Mais escolhido</span>
+                    <p id="selectedPlanName" class="plan-summary__name">
+                      {% if plano_selecionado %}
+                        {{ plano_selecionado.nome }}
+                      {% else %}
+                        Plano Padr&atilde;o
+                      {% endif %}
+                    </p>
+                    <p id="selectedPlanPrice" class="plan-summary__price">
+                      {% if plano_selecionado %}
+                        R$ {{ plano_selecionado.preco }}
+                      {% else %}
+                        R$ 109,00
+                      {% endif %}
+                      / m&ecirc;s
+                    </p>
+                    <ul id="selectedPlanFeatures" class="plan-summary__list">
+                      {% if plano_selecionado and plano_selecionado.features_publicas %}
+                        {% for item in plano_selecionado.features_publicas %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                      {% else %}
+                        <li>Dashboard e relat&oacute;rios liberados</li>
+                        <li>2 logins para a equipe</li>
+                        <li>Suporte mais r&aacute;pido</li>
+                      {% endif %}
+                    </ul>
+                  </div>
+
+                  <div class="plan-trust">
+                    <span>Checkout seguro</span>
+                    <span>Ativacao por e-mail</span>
+                    <span>Cancelamento simples</span>
+                  </div>
+
+                  <div class="checkout-assurance">
+                    <h4>Informacoes importantes</h4>
+                    <ul>
+                      <li>A cobranca e recorrente mensal.</li>
+                      <li>Voce pode cancelar quando quiser.</li>
+                      <li>O acesso e liberado apos a confirmacao do pagamento.</li>
+                    </ul>
+                  </div>
+                </aside>
+
+                <div class="checkout-public-right">
+                  <div class="plan-picker">
+                    <h3>Escolha o plano</h3>
+                    <div class="plan-selector__cards">
+                      {% for plano in planos_assinatura %}
+                      {% set plano_destaque = plano.id == 'medio' %}
+                      <label class="plan-card {% if plano_destaque %}plan-card--premium{% endif %} {% if plano_selecionado and plano.id == plano_selecionado.id %}plan-card--selected{% endif %}">
+                        <input
+                          type="radio"
+                          name="plano_assinatura"
+                          value="{{ plano.id }}"
+                          data-plan-name="{{ plano.nome }}"
+                          data-plan-price="{{ plano.preco }}"
+                          data-plan-popular="{% if plano.id == 'medio' %}1{% else %}0{% endif %}"
+                          data-plan-features="{{ (plano.features_publicas or [])|join('||') }}"
+                          {% if plano_selecionado and plano.id == plano_selecionado.id %}checked{% endif %}
+                          {% if not plano_selecionado and plano.id == "medio" %}checked{% endif %}
+                          required
+                        />
+                        <div class="plan-card__content">
+                          <strong>{{ plano.nome }}</strong>
+                          <span>R$ {{ plano.preco }}</span>
+                        </div>
+                        <small>{{ plano.descricao }}</small>
+                      </label>
+                      {% endfor %}
+                    </div>
+                  </div>
+
+                  {% if not cadastro_pendente %}
+                  <div class="plan-form">
+                    <h3>Dados do comprador</h3>
+                    <label for="checkout-nome">Nome completo</label>
+                    <input id="checkout-nome" name="nome" type="text" required />
+                    <label for="checkout-email">Email</label>
+                    <input id="checkout-email" name="email" type="email" required />
+                    <p class="plan-form__note">
+                      O link para criar seu cadastro sera enviado para este e-mail.
+                    </p>
+                  </div>
+                  {% else %}
+                  <div class="plan-form plan-form--readonly">
+                    <h3>Dados do comprador</h3>
+                    <p>Usaremos o e-mail do seu cadastro para enviar a confirmacao.</p>
+                  </div>
+                  {% endif %}
+
+                  <div class="plan-selector__cta">
+                    <a class="btn ghost plan-back-link" href="/#planos">Voltar para a landing</a>
+                    <div class="plan-cta-actions">
+                      <button class="btn primary" type="submit">Pagar</button>
+                    </div>
+                  </div>
+
+                  <div class="checkout-help">
+                    <div>
+                      <strong>Precisa de ajuda antes de pagar?</strong>
+                      <p>Tire duvidas com nosso suporte agora mesmo.</p>
+                    </div>
+                    <a class="btn ghost" href="https://wa.me/5575999999999" target="_blank" rel="noopener">Falar no WhatsApp</a>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/notifications.js', v='20260306-flash-dedupe-1') }}"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var radios = Array.from(document.querySelectorAll('input[name="plano_assinatura"]'));
+        var badge = document.getElementById("selectedPlanBadge");
+        var nameEl = document.getElementById("selectedPlanName");
+        var priceEl = document.getElementById("selectedPlanPrice");
+        var featuresEl = document.getElementById("selectedPlanFeatures");
+
+        function applyPlan(radio) {
+          if (!radio || !nameEl || !priceEl || !featuresEl) return;
+          var planName = radio.getAttribute("data-plan-name") || "";
+          var planPrice = radio.getAttribute("data-plan-price") || "";
+          var isPopular = radio.getAttribute("data-plan-popular") === "1";
+          var featuresRaw = radio.getAttribute("data-plan-features") || "";
+          var features = featuresRaw.split("||").filter(Boolean);
+
+          nameEl.textContent = planName;
+          priceEl.innerHTML = "R$ " + planPrice + " / m&ecirc;s";
+          featuresEl.innerHTML = features.map(function (item) {
+            return "<li>" + item + "</li>";
+          }).join("");
+
+          if (badge) {
+            badge.style.display = isPopular ? "inline-flex" : "none";
+          }
+
+          var cards = document.querySelectorAll(".plan-card");
+          cards.forEach(function (card) {
+            card.classList.remove("plan-card--selected");
+          });
+          var card = radio.closest(".plan-card");
+          if (card) card.classList.add("plan-card--selected");
+        }
+
+        radios.forEach(function (radio) {
+          radio.addEventListener("change", function () {
+            applyPlan(radio);
+          });
+        });
+
+        var initial = radios.find(function (r) { return r.checked; }) || radios[0];
+        applyPlan(initial);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Status do sistema</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #eef2fb;
+            --panel: rgba(255, 255, 255, 0.94);
+            --line: rgba(14, 28, 85, 0.12);
+            --text: #12204f;
+            --muted: #5e6a8e;
+            --accent: #1f3186;
+            --accent-soft: rgba(31, 49, 134, 0.12);
+            --shadow: 0 24px 54px rgba(8, 18, 58, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(31, 49, 134, 0.14), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(66, 111, 255, 0.12), transparent 30%),
+                linear-gradient(135deg, #edf1fa 0%, #e6ebf6 46%, #f3f6fb 100%);
+            display: grid;
+            place-items: center;
+            padding: 28px 16px;
+        }
+
+        .status-shell {
+            width: min(760px, 100%);
+            display: grid;
+            gap: 18px;
+        }
+
+        .status-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 30px 28px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .status-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 5px;
+            background: linear-gradient(90deg, #11236f 0%, #3656cc 100%);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .status-card h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(28px, 5vw, 42px);
+            line-height: 1.04;
+            letter-spacing: -0.03em;
+        }
+
+        .status-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .status-detail {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(14, 28, 85, 0.09);
+            background: linear-gradient(180deg, rgba(247, 249, 255, 0.96) 0%, rgba(240, 244, 252, 0.98) 100%);
+        }
+
+        .status-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .status-btn {
+            min-height: 48px;
+            border-radius: 14px;
+            padding: 0 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+
+        .status-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(17, 35, 111, 0.16);
+            filter: brightness(1.02);
+        }
+
+        .status-btn--primary {
+            color: #fff;
+            background: linear-gradient(135deg, #11236f 0%, #1f348c 100%);
+        }
+
+        .status-btn--secondary {
+            color: var(--accent);
+            background: #fff;
+            border: 1px solid rgba(14, 28, 85, 0.16);
+        }
+
+        .status-footer {
+            text-align: center;
+            color: #6f7a9e;
+            font-size: 13px;
+        }
+
+        @media (max-width: 640px) {
+            .status-card {
+                border-radius: 22px;
+                padding: 24px 20px;
+            }
+
+            .status-card p,
+            .status-btn {
+                font-size: 14px;
+            }
+
+            .status-actions {
+                display: grid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="status-shell">
+        <section class="status-card">
+            <span class="status-badge">{{ codigo }}</span>
+            <h1>{{ titulo }}</h1>
+            <p>{{ descricao }}</p>
+            {% if detalhe %}
+            <div class="status-detail">
+                <p>{{ detalhe }}</p>
+            </div>
+            {% endif %}
+            <div class="status-actions">
+                <a class="status-btn status-btn--primary" href="{{ acao_url }}">{{ acao_label }}</a>
+                {% if secundaria_url and secundaria_label %}
+                <a class="status-btn status-btn--secondary" href="{{ secundaria_url }}">{{ secundaria_label }}</a>
+                {% endif %}
+            </div>
+        </section>
+        <div class="status-footer">
+            Goagendy • Interface de contingencia do sistema
+        </div>
+    </main>
+</body>
+</html>

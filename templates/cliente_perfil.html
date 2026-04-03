@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Perfil do Cliente</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cliente_perfil.css', v='20260317-cliente-perfil-4') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+</head>
+<body class="menu-parity-init header-shift-left">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+    {% set app_header_title_html %}Perfil do Cliente{% endset %}
+{% set app_header_title_class = 'cliente-perfil-title' %}
+{% include '_app_header.html' %}
+
+<div class="breadcrumb">
+        <a href="{{ url_for('clientes') }}">Clientes</a>
+        <span>/</span>
+        <strong>Perfil do cliente</strong>
+    </div>
+
+    <main class="cliente-perfil">
+        <section class="perfil-top grid-2">
+            <div class="perfil-card info-card card-animate">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-id-card"></i> Informações do Cliente</h3>
+                </div>
+                <div class="perfil-info-layout">
+                    <div class="perfil-foto">
+                        {% if cliente.foto %}
+                        <img src="{{ url_for('static', filename='uploads/clientes/' ~ cliente.foto) }}" alt="Foto do cliente">
+                        {% else %}
+                        <div class="perfil-foto-fallback">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <form id="fotoPerfilForm" class="foto-form foto-form-mini" method="post" enctype="multipart/form-data" action="{{ url_for('atualizar_foto_cliente', id=cliente.id, next=request.path) }}">
+                        <label class="foto-upload mini" for="fotoPerfilInput">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Alterar foto</span>
+                        </label>
+                        <input id="fotoPerfilInput" type="file" name="foto_cliente" accept="image/*">
+                    </form>
+                    <div class="perfil-info">
+                        <h2>{{ cliente.nome }}</h2>
+                        <div class="perfil-dados">
+                            <div>
+                                <span>Telefone</span>
+                                <strong>{{ cliente.telefone or '-' }}</strong>
+                            </div>
+                            <div>
+                                <span>Email</span>
+                                <strong>{{ cliente.email or '-' }}</strong>
+                            </div>
+                            <div>
+                                <span>Data de nascimento</span>
+                                <strong>{{ cliente.data_nascimento_fmt or '-' }}</strong>
+                            </div>
+                            <div>
+                                <span>Endereço</span>
+                                <strong>{{ cliente.endereco or '-' }}</strong>
+                            </div>
+                            <div>
+                                <span>Cadastro no sistema</span>
+                                <strong>{{ cliente.criado_em_fmt or '-' }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="perfil-card acoes-card card-animate">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-bolt"></i> Ações rápidas</h3>
+                </div>
+                <div class="perfil-acoes">
+                    <a class="btn-acao" href="{{ url_for('editar_cliente', id=cliente.id) }}">
+                        <i class="fa-solid fa-pen"></i>
+                        Editar cliente
+                    </a>
+                    {% if whatsapp_link %}
+                    <a class="btn-acao secundario" href="{{ whatsapp_link }}" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        Enviar mensagem
+                    </a>
+                    {% else %}
+                    <span class="btn-acao secundario is-disabled">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        Enviar mensagem
+                    </span>
+                    {% endif %}
+                    <a class="btn-acao terciario" href="{{ url_for('agenda') }}">
+                        <i class="fa-solid fa-calendar-plus"></i>
+                        Novo agendamento
+                    </a>
+                    <a class="btn-acao ghost" href="{{ url_for('checkout') }}">
+                        <i class="fa-solid fa-receipt"></i>
+                        Registrar pagamento
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="perfil-section grid-2 card-animate">
+            <div class="perfil-col">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-note-sticky"></i> Observações / Anotações</h3>
+                </div>
+                <form class="observacoes-form" method="post" action="{{ url_for('salvar_observacoes_cliente', id=cliente.id) }}">
+                    <textarea name="observacoes" placeholder="Registre preferências, avisos e histórico interno..."></textarea>
+                    <button type="submit" class="btn-acao">Salvar observação</button>
+                </form>
+                <div class="observacoes-lista">
+                    {% if observacoes %}
+                        {% for obs in observacoes %}
+                        <div class="observacao-item">
+                            <div class="observacao-meta">
+                                <strong>{{ obs.usuario_nome }}</strong>
+                                <span>{{ obs.criado_em }}</span>
+                            </div>
+                            <p>{{ obs.observacao }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="observacoes-empty">Nenhuma observação registrada.</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="perfil-col">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-images"></i> Fotos do Cliente</h3>
+                    <span class="contador">{{ fotos|length }}/5</span>
+                </div>
+
+                <div class="foto-actions">
+                    <form id="fotosClienteForm" class="foto-form" method="post" enctype="multipart/form-data" action="{{ url_for('adicionar_fotos_cliente', id=cliente.id, next=request.path) }}">
+                        <label class="foto-upload secundario" for="fotosClienteInput">
+                            <i class="fa-solid fa-images"></i>
+                            <span>Adicionar fotos</span>
+                        </label>
+                        <input id="fotosClienteInput" type="file" name="fotos_cliente" accept="image/*" multiple>
+                    </form>
+                </div>
+
+                <div class="fotos-grid" id="fotosGrid">
+                    {% if fotos %}
+                        {% for foto in fotos %}
+                        <div class="foto-card">
+                            <img src="{{ url_for('static', filename='uploads/clientes/' ~ foto.arquivo) }}" alt="Foto do cliente">
+                            <button type="button" class="foto-del" data-foto-id="{{ foto.id }}" aria-label="Excluir foto">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="fotos-empty">Nenhuma foto enviada ainda.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="perfil-section card-animate">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Histórico de Agendamentos</h3>
+                <a class="link-secundario" href="{{ url_for('agenda') }}">Ver todos os agendamentos</a>
+            </div>
+            <div class="perfil-tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Serviço</th>
+                            <th>Profissional</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if agendamentos %}
+                            {% for ag in agendamentos %}
+                            <tr>
+                                <td>{{ ag.data or '-' }}</td>
+                                <td>{{ ag.hora }}</td>
+                                <td>{{ ag.servicos }}</td>
+                                <td>{{ ag.profissional }}</td>
+                                <td>{{ ag.valor }}</td>
+                                <td><span class="status-badge {{ ag.status_key }}">{{ ag.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="empty-row">Nenhum agendamento registrado ainda.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="perfil-section card-animate">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-wallet"></i> Financeiro do Cliente</h3>
+                <a class="link-secundario" href="{{ url_for('checkout') }}">Ver histórico completo</a>
+            </div>
+            <div class="financeiro-resumo">
+                <div class="kpi-card">
+                    <span>Total gasto</span>
+                    <strong>{{ financeiro_resumo.total_gasto }}</strong>
+                </div>
+                <div class="kpi-card">
+                    <span>Total pago</span>
+                    <strong>{{ financeiro_resumo.total_pago }}</strong>
+                </div>
+                <div class="kpi-card">
+                    <span>Total pendente</span>
+                    <strong>{{ financeiro_resumo.total_pendente }}</strong>
+                </div>
+            </div>
+            <div class="perfil-tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Serviço</th>
+                            <th>Profissional</th>
+                            <th>Valor</th>
+                            <th>Forma</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if pagamentos or pendentes %}
+                            {% for pg in pagamentos %}
+                            <tr>
+                                <td>{{ pg.data or '-' }}</td>
+                                <td>{{ pg.servicos }}</td>
+                                <td>{{ pg.profissional }}</td>
+                                <td>{{ pg.valor }}</td>
+                                <td>{{ pg.forma }}</td>
+                                <td><span class="status-badge {{ pg.status_key }}">{{ pg.status }}</span></td>
+                                <td class="td-acoes">
+                                    {% if pg.status_key == "pendente" %}
+                                    <a class="btn-acao mini" href="{{ url_for('checkout') }}?agendamento_id={{ pg.agendamento_id }}">Marcar como pago</a>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% for pe in pendentes %}
+                            <tr>
+                                <td>{{ pe.data or '-' }}</td>
+                                <td>{{ pe.servicos }}</td>
+                                <td>{{ pe.profissional }}</td>
+                                <td>{{ pe.valor }}</td>
+                                <td>{{ pe.forma }}</td>
+                                <td><span class="status-badge {{ pe.status_key }}">{{ pe.status }}</span></td>
+                                <td class="td-acoes">
+                                    {% if pe.status_key == "pendente" %}
+                                    <a class="btn-acao mini" href="{{ url_for('checkout') }}?agendamento_id={{ pe.agendamento_id }}">Marcar como pago</a>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="empty-row">Nenhum pagamento registrado ainda.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        
+    </main>
+
+    <div class="foto-lightbox" id="fotoLightbox" aria-hidden="true">
+        <div class="foto-lightbox__backdrop" data-lightbox-close="true"></div>
+        <div class="foto-lightbox__content" role="dialog" aria-modal="true">
+            <button type="button" class="foto-lightbox__close" data-lightbox-close="true" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="fotoLightboxImg" alt="Foto ampliada">
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/cliente_perfil.js', v='20260317-cliente-perfil-3') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+
+    <div id="support-modal" class="support-modal" aria-hidden="true">
+        <div class="support-modal__backdrop" data-support-close="true"></div>
+        <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+            <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="support-modal__header">
+                <div class="support-modal__icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <h3 id="supportTitle">Suporte Goagendy</h3>
+                    <p>Como prefere falar com a gente?</p>
+                </div>
+            </div>
+
+            <div class="support-modal__actions">
+                <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+                    <i class="fa-solid fa-envelope"></i>
+                    E-mail
+                </a>
+                <a class="support-action" href="#" data-support-hours="true">
+                    <i class="fa-solid fa-clock"></i>
+                    Horários
+                </a>
+            </div>
+
+            <div class="support-modal__hours" id="supportHours">
+                Seg a Sex &bull; 08h às 18h
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

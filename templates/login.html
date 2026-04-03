@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20260305-input-zoom-fix-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css', v='20260301-loginfix4') }}">
+    <style>
+      body.login-page .login-shell {
+        display: grid !important;
+        grid-template-columns: minmax(320px, 1fr) minmax(360px, 520px) !important;
+        align-items: center !important;
+        gap: 36px !important;
+        max-width: 1360px !important;
+        margin: 0 auto !important;
+        min-height: 100vh !important;
+        padding: 28px !important;
+      }
+      body.login-page .login-brand-panel {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: 18px !important;
+        padding: 40px !important;
+        border-radius: 20px !important;
+        background: linear-gradient(160deg, rgba(15,23,42,0.7), rgba(30,41,59,0.46)) !important;
+        border: 1px solid rgba(148,163,184,0.25) !important;
+        box-shadow: 0 20px 40px rgba(2,6,23,0.32) !important;
+      }
+      body.login-page .login-brand-panel,
+      body.login-page .login-brand-panel * {
+        color: #e2e8f0 !important;
+      }
+      body.login-page .login-brand-panel h2 {
+        color: #f8fafc !important;
+        font-size: clamp(24px, 2.6vw, 34px) !important;
+        font-weight: 800 !important;
+      }
+      body.login-page .login-brand-panel li i {
+        color: #93c5fd !important;
+      }
+      body.login-page .login-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      body.login-page .login-card {
+        width: min(520px, 100%) !important;
+      }
+      body.login-page {
+        background: linear-gradient(120deg, #1b1f3b, #22243a, #101535, #02083f) !important;
+        background-size: 400% 400% !important;
+        animation: bgAnimadoLogin 14s ease infinite !important;
+      }
+      @keyframes bgAnimadoLogin {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      body.login-page .cad-bg {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 0 !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+      }
+      body.login-page .cad-orb {
+        position: absolute !important;
+        width: 420px !important;
+        height: 420px !important;
+        border-radius: 50% !important;
+        opacity: .45 !important;
+        filter: blur(4px) !important;
+        animation: cadOrbLogin 12s ease-in-out infinite !important;
+        mix-blend-mode: multiply !important;
+      }
+      body.login-page .cad-orb.orb-1 {
+        top: -120px !important;
+        left: -80px !important;
+        background: radial-gradient(circle at 30% 30%, rgba(2, 8, 63, 0.35), rgba(2, 8, 63, 0.1) 60%, transparent 70%) !important;
+      }
+      body.login-page .cad-orb.orb-2 {
+        top: 20% !important;
+        right: -140px !important;
+        background: radial-gradient(circle at 70% 30%, rgba(34, 36, 58, 0.35), rgba(34, 36, 58, 0.1) 60%, transparent 70%) !important;
+        animation-delay: -6s !important;
+      }
+      body.login-page .cad-orb.orb-3 {
+        bottom: -160px !important;
+        left: 15% !important;
+        width: 520px !important;
+        height: 520px !important;
+        background: radial-gradient(circle at 40% 60%, rgba(230, 180, 90, 0.35), rgba(230, 180, 90, 0.12) 60%, transparent 70%) !important;
+        animation-delay: -10s !important;
+      }
+      body.login-page .cad-orb.orb-4 {
+        bottom: -180px !important;
+        right: 10% !important;
+        width: 380px !important;
+        height: 380px !important;
+        background: radial-gradient(circle at 40% 40%, rgba(2, 8, 63, 0.25), rgba(2, 8, 63, 0.08) 60%, transparent 70%) !important;
+        animation-delay: -14s !important;
+      }
+      body.login-page .cad-grid {
+        position: absolute !important;
+        inset: -20% !important;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px) !important;
+        background-size: 90px 90px !important;
+        opacity: .2 !important;
+        transform: perspective(900px) rotateX(55deg) !important;
+        animation: cadGridLogin 18s linear infinite !important;
+      }
+      body.login-page .cad-particle {
+        position: absolute !important;
+        width: 6px !important;
+        height: 6px !important;
+        border-radius: 999px !important;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 60%, transparent 70%) !important;
+        box-shadow: 0 0 12px rgba(2, 8, 63, 0.25), 0 0 26px rgba(230, 180, 90, 0.25) !important;
+        opacity: .85 !important;
+        animation: cadParticleLogin 7s ease-in-out infinite !important;
+      }
+      body.login-page .cad-particle.p1 { top: 18% !important; left: 20% !important; animation-delay: -1s !important; }
+      body.login-page .cad-particle.p2 { top: 30% !important; left: 70% !important; animation-delay: -3s !important; }
+      body.login-page .cad-particle.p3 { top: 62% !important; left: 12% !important; animation-delay: -5s !important; }
+      body.login-page .cad-particle.p4 { top: 72% !important; left: 82% !important; animation-delay: -7s !important; }
+      body.login-page .cad-particle.p5 { top: 42% !important; left: 48% !important; animation-delay: -9s !important; }
+      body.login-page .cad-particle.p6 { top: 82% !important; left: 30% !important; animation-delay: -11s !important; }
+      @keyframes cadOrbLogin {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(40px, -30px) scale(1.05); }
+        100% { transform: translate(0, 0) scale(1); }
+      }
+      @keyframes cadGridLogin {
+        0% { transform: perspective(900px) rotateX(55deg) translateY(0); }
+        50% { transform: perspective(900px) rotateX(55deg) translateY(30px); }
+        100% { transform: perspective(900px) rotateX(55deg) translateY(0); }
+      }
+      @keyframes cadParticleLogin {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(16px, -24px) scale(1.2); }
+        100% { transform: translate(0, 0) scale(1); }
+      }
+      @media (max-width: 1040px) {
+        body.login-page .login-shell {
+          grid-template-columns: 1fr !important;
+          padding: 20px !important;
+          gap: 18px !important;
+          min-height: 100dvh !important;
+        }
+        body.login-page .login-brand-panel {
+          display: none !important;
+        }
+        body.login-page .login-wrapper {
+          width: min(560px, 100%) !important;
+          margin: 0 auto !important;
+        }
+      }
+      @media (max-width: 760px) {
+        body.login-page .login-shell {
+          padding: 14px !important;
+          gap: 14px !important;
+        }
+        body.login-page .login-card {
+          width: 100% !important;
+          border-radius: 16px !important;
+        }
+        body.login-page .login-header {
+          padding: 22px 18px 14px !important;
+        }
+        body.login-page .login-header img {
+          width: clamp(150px, 46vw, 190px) !important;
+          margin-bottom: 10px !important;
+        }
+        body.login-page .login-header h1 {
+          font-size: clamp(22px, 6vw, 26px) !important;
+        }
+        body.login-page .login-header p {
+          font-size: 14px !important;
+        }
+        body.login-page .auth-form,
+        body.login-page #loginForm {
+          padding: 10px 18px 20px !important;
+          gap: 12px !important;
+        }
+        body.login-page .login-meta {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 10px !important;
+        }
+        body.login-page .login-link {
+          padding: 0 18px 18px !important;
+          flex-wrap: wrap !important;
+          row-gap: 6px !important;
+          font-size: 13px !important;
+        }
+
+        body.login-page #toast-container {
+          left: 50% !important;
+          right: auto !important;
+          transform: translateX(-50%) !important;
+          width: min(520px, calc(100vw - 16px)) !important;
+          max-width: calc(100vw - 16px) !important;
+          bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+          margin: 0 !important;
+        }
+
+        body.login-page .toast {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+      }
+      @media (max-width: 420px) {
+        body.login-page .login-shell {
+          padding: 10px !important;
+        }
+        body.login-page .login-header {
+          padding: 18px 14px 12px !important;
+        }
+        body.login-page .auth-form,
+        body.login-page #loginForm {
+          padding: 8px 14px 16px !important;
+        }
+        body.login-page #login-submit {
+          min-height: 48px !important;
+        }
+        body.login-page .login-future button {
+          min-height: 42px !important;
+        }
+      }
+    </style>
+</head>
+<body class="login-page" data-no-back="1">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    <div class="cad-bg" aria-hidden="true">
+        <span class="cad-orb orb-1"></span>
+        <span class="cad-orb orb-2"></span>
+        <span class="cad-orb orb-3"></span>
+        <span class="cad-orb orb-4"></span>
+        <span class="cad-grid"></span>
+        <span class="cad-particle p1"></span>
+        <span class="cad-particle p2"></span>
+        <span class="cad-particle p3"></span>
+        <span class="cad-particle p4"></span>
+        <span class="cad-particle p5"></span>
+        <span class="cad-particle p6"></span>
+    </div>
+
+    <main class="login-shell">
+        <aside class="login-brand-panel" aria-hidden="true">
+            <img class="login-brand-logo" src="{{ url_for('static', filename='icon/icone.png') }}" alt="Goagendy">
+            <h2>Organize seus agendamentos de forma inteligente.</h2>
+            <p>Plataforma SaaS para rotina comercial, atendimento e crescimento do seu neg&oacute;cio.</p>
+            <ul>
+                <li><i class="fa-solid fa-circle-check"></i> Controle total da agenda</li>
+                <li><i class="fa-solid fa-circle-check"></i> Atendimento mais r&aacute;pido</li>
+                <li><i class="fa-solid fa-circle-check"></i> Gest&atilde;o automatizada</li>
+            </ul>
+        </aside>
+
+        <section class="login-wrapper">
+            <div class="login-card">
+                <div class="login-header">
+                    <img src="{{ url_for('static', filename='icon/icone.png') }}" alt="Logo Goagendy">
+                    <h1>Bem-vindo a Goagendy</h1>
+                    <p>Acesse sua conta para continuar</p>
+                </div>
+
+                <form method="POST" id="loginForm" class="auth-form" novalidate>
+                    <div class="field-block">
+                        <label for="loginEmail">Email</label>
+                        <div class="login-row">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                name="login"
+                                value="{{ login_email or '' }}"
+                                placeholder="seuemail@empresa.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="field-block">
+                        <label for="loginSenha">Senha</label>
+                        <div class="login-row login-row--password">
+                            <i class="fa-solid fa-lock"></i>
+                            <input
+                                type="password"
+                                name="senha"
+                                id="loginSenha"
+                                placeholder="Digite sua senha"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button type="button" class="toggle-password" aria-label="Mostrar senha">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if login_error %}
+                    <p class="login-inline-error" role="alert">{{ login_error }}</p>
+                    {% endif %}
+
+                    <div class="login-meta">
+                        <label class="remember-check" for="remember_me">
+                            <input type="checkbox" id="remember_me" name="remember_me" value="1" {% if remember_me %}checked{% endif %}>
+                            <span>Lembrar-me</span>
+                        </label>
+                        <a class="forgot-link" href="{{ url_for('esqueci_senha') }}">
+                            Esqueci minha senha
+                        </a>
+                    </div>
+
+                    <button type="submit" id="login-submit">
+                        <span class="btn-text">Entrar</span>
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="login-future">
+                        <button type="button" disabled>
+                            <i class="fa-brands fa-google"></i> Login com Google (em breve)
+                        </button>
+                    </div>
+                </form>
+
+                <p class="login-link">
+                    <a href="{{ url_for('registro_trial') }}">Criar conta</a>
+                    <span>&bull;</span>
+                    <a href="{{ url_for('landing') }}">Voltar</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <div id="login-transition" aria-hidden="true">
+        <div class="login-transition__content">
+            <img src="{{ url_for('static', filename='icon/icone.png') }}" alt="Carregando">
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script>
+      const toggleBtn = document.querySelector(".toggle-password");
+      const senhaInput = document.getElementById("loginSenha");
+      if (toggleBtn && senhaInput) {
+        toggleBtn.addEventListener("click", () => {
+          const isPassword = senhaInput.type === "password";
+          senhaInput.type = isPassword ? "text" : "password";
+          toggleBtn.setAttribute("aria-label", isPassword ? "Ocultar senha" : "Mostrar senha");
+          const icon = toggleBtn.querySelector("i");
+          if (icon) {
+            icon.classList.toggle("fa-eye");
+            icon.classList.toggle("fa-eye-slash");
+          }
+        });
+      }
+
+      const loginForm = document.getElementById("loginForm");
+      const loginTransition = document.getElementById("login-transition");
+      const loginSubmit = document.getElementById("login-submit");
+      if (loginForm && loginTransition && loginSubmit) {
+        let loginSubmitting = false;
+        loginForm.addEventListener("submit", (event) => {
+          if (loginSubmitting) return;
+          event.preventDefault();
+          loginSubmit.disabled = true;
+          loginSubmit.classList.add("is-loading");
+          const btnText = loginSubmit.querySelector(".btn-text");
+          if (btnText) btnText.textContent = "Entrando...";
+          loginTransition.classList.add("ativo");
+          loginTransition.setAttribute("aria-hidden", "false");
+          loginSubmitting = true;
+          setTimeout(() => {
+            loginForm.submit();
+          }, 1200);
+        });
+      }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

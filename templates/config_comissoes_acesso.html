@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <title>Goagendy - Acesso Comissões</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/config_comissoes_acesso.css', v='20260303-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Acesso Comissões{% endset %}
+{% include '_app_header.html' %}
+
+<main class="acesso-page">
+        <section class="acesso-card">
+            <div class="acesso-head">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                    <h2>Permissão de Comissões</h2>
+                    <p>Confirme seu login e senha para acessar a configuração de comissões.</p>
+                </div>
+            </div>
+
+            <form method="post" action="{{ url_for('config_comissoes_acesso') }}" class="acesso-form">
+                <label for="login">Login (email)</label>
+                <input id="login" name="login" type="email" autocomplete="username" required>
+
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+
+                <div class="acesso-actions">
+                    <button type="submit">Entrar em Comissões</button>
+                    <a href="{{ url_for('configuracao') }}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260302-no-floating-logo-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

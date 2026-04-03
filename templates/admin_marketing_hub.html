@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Marketing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_command_modules.css', v='20260331-command-modules-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260327-global-header-6') }}">
+</head>
+<body class="menu-parity-init command-module-page marketing-command-page">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Marketing{% endset %}
+{% set app_header_title_link = url_for('init') %}
+{% set app_header_back_href = url_for('init') %}
+    {% set app_header_back_force_fallback = true %}
+    {% set app_header_show_search = false %}
+    {% set app_header_show_quick = false %}
+    {% include '_app_header.html' %}
+
+    <section class="command-topbar command-topbar--ops">
+        <div class="command-topbar__content">
+            <div class="command-topbar__ops">
+                <div class="command-topbar__actions">
+                    <button class="command-action-btn" type="button" data-mkt-action="campanha"><i class="fa-solid fa-bullhorn"></i> Nova Campanha</button>
+                    <button class="command-action-btn" type="button" data-mkt-action="lead"><i class="fa-solid fa-user-plus"></i> Novo Lead</button>
+                    <button class="command-action-btn" type="button" data-mkt-action="estrategia"><i class="fa-solid fa-wand-magic-sparkles"></i> Nova Estrat&eacute;gia</button>
+                </div>
+                <div class="command-topbar__filters">
+                    <label class="command-filter">
+                        <span>Per&iacute;odo</span>
+                        <select>
+                            <option value="hoje">Hoje</option>
+                            <option value="semana">Semana</option>
+                            <option value="mes">M&ecirc;s</option>
+                        </select>
+                    </label>
+                    <label class="command-filter">
+                        <span>Canal</span>
+                        <select>
+                            <option value="todos">Todos</option>
+                            <option value="meta">Meta</option>
+                            <option value="google">Google</option>
+                            <option value="organico">Org&acirc;nico</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="command-shell">
+        <section class="command-kpi-grid command-kpi-grid--ops">
+            {% for item in marketing_summary %}
+            <a class="command-kpi-card command-kpi-card--link" href="#marketing-leads" data-kpi="{{ item.key }}">
+                <span>{{ item.label }}</span>
+                <strong data-kpi-value>{{ item.value }}</strong>
+                <small>{{ item.helper }}</small>
+            </a>
+            {% endfor %}
+        </section>
+
+        <section class="command-panel command-panel--table" id="marketing-campanhas">
+            <div class="command-panel__head">
+                <div>
+                    <span class="command-panel__eyebrow">Campanhas</span>
+                    <h4>Controle operacional</h4>
+                </div>
+                <button class="command-action-btn command-action-btn--ghost" type="button" data-mkt-action="campanha"><i class="fa-solid fa-plus"></i> Nova campanha</button>
+            </div>
+            <div class="command-table">
+                <div class="command-table__head">
+                    <span>Nome</span>
+                    <span>Canal</span>
+                    <span>Investimento</span>
+                    <span>Leads</span>
+                    <span>Status</span>
+                    <span>A&ccedil;&atilde;o</span>
+                </div>
+                <div class="command-table__body" id="marketingCampaignTable">
+                    <div class="command-table__row command-table__row--empty">
+                    Nenhuma campanha cadastrada ainda.
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="command-grid command-grid--ops">
+            <article class="command-panel" id="marketing-leads">
+                <div class="command-panel__head">
+                    <div>
+                        <span class="command-panel__eyebrow">Leads</span>
+                        <h4>Entrada e acompanhamento</h4>
+                    </div>
+                    <button class="command-action-btn command-action-btn--ghost" type="button" data-mkt-action="lead"><i class="fa-solid fa-user-plus"></i> Novo lead</button>
+                </div>
+                <div class="command-kanban" id="marketingLeadKanban">
+                    <div class="command-kanban__col" data-kanban="Novo">
+                        <div class="command-kanban__head">Novo</div>
+                        <div class="command-kanban__list"></div>
+                    </div>
+                    <div class="command-kanban__col" data-kanban="Em contato">
+                        <div class="command-kanban__head">Em contato</div>
+                        <div class="command-kanban__list"></div>
+                    </div>
+                    <div class="command-kanban__col" data-kanban="Agendado">
+                        <div class="command-kanban__head">Agendado</div>
+                        <div class="command-kanban__list"></div>
+                    </div>
+                    <div class="command-kanban__col" data-kanban="Convertido">
+                        <div class="command-kanban__head">Convertido</div>
+                        <div class="command-kanban__list"></div>
+                    </div>
+                    <div class="command-kanban__col" data-kanban="Perdido">
+                        <div class="command-kanban__head">Perdido</div>
+                        <div class="command-kanban__list"></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="command-panel" id="marketing-estrategias">
+                <div class="command-panel__head">
+                    <div>
+                        <span class="command-panel__eyebrow">Estrat&eacute;gias</span>
+                        <h4>Planos ativos</h4>
+                    </div>
+                    <button class="command-action-btn command-action-btn--ghost" type="button" data-mkt-action="estrategia"><i class="fa-solid fa-wand-magic-sparkles"></i> Nova estrat&eacute;gia</button>
+                </div>
+                <div class="command-list">
+                    <div class="command-list__head">
+                        <span>Estrat&eacute;gia</span>
+                        <span>Canal</span>
+                        <span>Status</span>
+                        <span>Respons&aacute;vel</span>
+                    </div>
+                    <div class="command-list__body" id="marketingStrategyList">
+                        <div class="command-list__row command-list__row--empty">
+                            Nenhuma estrat&eacute;gia ativa.
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <div class="command-modal" id="marketingModal" aria-hidden="true">
+        <div class="command-modal__backdrop" data-mkt-close="1"></div>
+        <div class="command-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="marketingModalTitle">
+            <button type="button" class="command-modal__close" data-mkt-close="1" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="command-modal__head">
+                <span class="command-modal__eyebrow" id="marketingModalEyebrow">Nova entrada</span>
+                <h3 id="marketingModalTitle">Nova Campanha</h3>
+                <p id="marketingModalHint">Preencha os dados para criar um novo registro.</p>
+            </div>
+
+            <form class="command-modal__form" id="marketingModalForm">
+                <input type="hidden" id="marketingModalType" value="campanha">
+
+                <div class="command-modal__grid" data-mkt-form="campanha">
+                    <label>
+                        <span>Nome da campanha</span>
+                        <input type="text" id="mktCampaignName" required>
+                    </label>
+                    <label>
+                        <span>Canal</span>
+                        <select id="mktCampaignChannel" required>
+                            <option value="">Selecione</option>
+                            <option>Meta</option>
+                            <option>Google</option>
+                            <option>Org&acirc;nico</option>
+                            <option>Indica&ccedil;&atilde;o</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Investimento</span>
+                        <input type="number" id="mktCampaignBudget" min="0" step="0.01" placeholder="0,00" required>
+                    </label>
+                    <label>
+                        <span>Status</span>
+                        <select id="mktCampaignStatus" required>
+                            <option>Ativa</option>
+                            <option>Pausada</option>
+                            <option>Planejada</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="command-modal__grid" data-mkt-form="lead" hidden>
+                    <label>
+                        <span>Nome do lead</span>
+                        <input type="text" id="mktLeadName" required>
+                    </label>
+                    <label>
+                        <span>Telefone</span>
+                        <input type="tel" id="mktLeadPhone" placeholder="(00) 00000-0000">
+                    </label>
+                    <label>
+                        <span>Campanha</span>
+                        <select id="mktLeadCampaign" required>
+                            <option value="">Selecione</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Status</span>
+                        <select id="mktLeadStatus" required>
+                            <option>Novo</option>
+                            <option>Em contato</option>
+                            <option>Agendado</option>
+                            <option>Convertido</option>
+                            <option>Perdido</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Respons&aacute;vel</span>
+                        <input type="text" id="mktLeadOwner" placeholder="Ex: Juliana">
+                    </label>
+                </div>
+
+                <div class="command-modal__grid" data-mkt-form="estrategia" hidden>
+                    <label>
+                        <span>Nome da estrat&eacute;gia</span>
+                        <input type="text" id="mktStrategyName" required>
+                    </label>
+                    <label>
+                        <span>Canal</span>
+                        <select id="mktStrategyChannel" required>
+                            <option value="">Selecione</option>
+                            <option>Meta</option>
+                            <option>Google</option>
+                            <option>Org&acirc;nico</option>
+                            <option>Parcerias</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Objetivo</span>
+                        <input type="text" id="mktStrategyGoal" placeholder="Ex: Aumentar convers&atilde;o" required>
+                    </label>
+                    <label>
+                        <span>Respons&aacute;vel</span>
+                        <input type="text" id="mktStrategyOwner" placeholder="Ex: Rafael">
+                    </label>
+                    <label>
+                        <span>Status</span>
+                        <select id="mktStrategyStatus" required>
+                            <option>Ativa</option>
+                            <option>Em teste</option>
+                            <option>Encerrada</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="command-modal__actions">
+                    <button type="button" class="command-action-btn command-action-btn--ghost" data-mkt-close="1">Cancelar</button>
+                    <button type="submit" class="command-action-btn">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260324-solicitacoes-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin_marketing_hub.js', v='20260401-marketing-ops-1') }}"></script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Goagendy | Agendamento Online Profissional</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=20260325-agenda-1" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/aos/aos.css') }}?v=20260226-landing-aos-local-1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sora:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+    <div class="ambient">
+      <span class="blob blob-1"></span>
+      <span class="blob blob-2"></span>
+      <span class="blob blob-3"></span>
+      <span class="grid"></span>
+    </div>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand brand-landing">
+          <img src="/static/icon/icone.png" alt="Goagendy" />
+          
+        </div>
+        <nav class="nav">
+          <a href="#publico">Para quem &eacute;</a>
+          <a href="#beneficios">Benef&iacute;cios</a>
+          <a href="#planos">Planos</a>
+          <a href="#como-funciona">Como funciona</a>
+        </nav>
+        <div class="actions">
+          <a class="btn ghost" href="#assinante">&Aacute;rea do assinante</a>
+          <a class="btn trial" href="/registro-trial">Teste gr&aacute;tis 7 dias</a>
+          <a class="btn primary" href="/checkout-plano?plan=premium" data-plan-target="premium">Assine agora</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy" data-aos="fade-up">
+            <h1>
+              Organize seus agendamentos e aumente seus lucros
+            </h1>
+            <p>
+              Automatize sua agenda, reduza faltas e passe mais confian&ccedil;a
+              com um sistema profissional de agendamento online 24h.
+            </p>
+            <div class="hero-cta">
+              <a class="btn primary" href="#planos">Escolher meu plano</a>
+              <a class="btn trial" href="/registro-trial">TESTAR GR&Aacute;TIS POR 7 DIAS</a>
+              <a class="btn ghost" href="/checkout-plano?plan=premium" data-plan-target="premium">Assinar agora</a>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <strong>24h</strong>
+                <span>agendamento online</span>
+              </div>
+              <div>
+                <strong>+40%</strong>
+                <span>mais organiza&ccedil;&atilde;o</span>
+              </div>
+              <div>
+                <strong>0 estresse</strong>
+                <span>rotina fluida</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual" data-aos="zoom-in">
+            <div class="mockup">
+              <div class="mockup-header agenda-header">
+                <span class="agenda-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                <span class="agenda-title">Compromissos do Dia</span>
+              </div>
+              <div class="mockup-body agenda-body">
+                <div class="agenda-list">
+                  <div class="agenda-item">
+                    <span class="agenda-time">08:00</span>
+                    <div class="agenda-info">
+                      <strong>MATHEUS VIEIRA</strong>
+                      <span>Corte + Sobrancelha</span>
+                    </div>
+                    <span class="agenda-status ok">Atendido</span>
+                  </div>
+                  <div class="agenda-item">
+                    <span class="agenda-time">09:00</span>
+                    <div class="agenda-info">
+                      <strong>HENRIQUE CORREIA</strong>
+                      <span>Corte + Sobrancelha</span>
+                    </div>
+                    <span class="agenda-status ok">Atendido</span>
+                  </div>
+                  <div class="agenda-item">
+                    <span class="agenda-time">10:00</span>
+                    <div class="agenda-info">
+                      <strong>FABIO CUNHA</strong>
+                      <span>Corte + Sobrancelha</span>
+                    </div>
+                    <span class="agenda-status warn">Em espera</span>
+                  </div>
+                  <div class="agenda-item">
+                    <span class="agenda-time">11:00</span>
+                    <div class="agenda-info">
+                      <strong>MICHAEL PEREIRA NUNES</strong>
+                      <span>Corte + Sobrancelha</span>
+                    </div>
+                    <span class="agenda-status checkin">Check-in</span>
+                  </div>
+                  <div class="agenda-item">
+                    <span class="agenda-time">12:00</span>
+                    <div class="agenda-info">
+                      <strong>FABIO CUNHA</strong>
+                      <span>Dia do noivo + padrinhos</span>
+                    </div>
+                    <span class="agenda-status booked">Agendado</span>
+                  </div>
+                  <div class="agenda-item">
+                    <span class="agenda-time">13:15</span>
+                    <div class="agenda-info">
+                      <strong>VINICIUS CAMPOS</strong>
+                      <span>Dia do noivo + padrinhos</span>
+                    </div>
+                    <span class="agenda-status booked">Agendado</span>
+                  </div>
+                </div>
+                <div class="agenda-footer">
+                  Controle visual de status e fila em tempo real.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="publico">
+        <div class="container">
+          <div class="section-title" data-aos="fade-up">
+            <span>Para quem &eacute; o sistema</span>
+            <h2>Feito para quem vive a correria do dia a dia</h2>
+            <p>
+              Chega de agenda confusa, anota&ccedil;&atilde;o perdida e tempo
+              desperdi&ccedil;ado. O Goagendy organiza, confirma e profissionaliza
+              o atendimento.
+            </p>
+          </div>
+          <div class="grid three sales-grid">
+            <article class="card" data-aos="fade-up" data-aos-delay="40">
+              <img class="card-nicho-img" src="{{ url_for('static', filename='img/barbearias.png') }}?v=20260226-1" alt="Barbearia profissional" loading="lazy" />
+              <i class="fa-solid fa-scissors"></i>
+              <h3>Barbearias</h3>
+              <p>Mais produtividade, menos faltas e fila organizada.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="90">
+              <img class="card-nicho-img" src="{{ url_for('static', filename='img/estetica-vendas.png') }}?v=20260227-1" alt="Est&eacute;tica profissional" loading="lazy" />
+              <i class="fa-solid fa-spa"></i>
+              <h3>Est&eacute;ticas</h3>
+              <p>Controle de hor&aacute;rios e clientes sempre atualizado.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="140">
+              <img class="card-nicho-img" src="{{ url_for('static', filename='img/salao.png') }}?v=20260226-1" alt="Sal&atilde;o de beleza profissional" loading="lazy" />
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <h3>Sal&atilde;o de beleza</h3>
+              <p>Gest&atilde;o completa da agenda para servi&ccedil;os de beleza.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="190">
+              <img class="card-nicho-img" src="{{ url_for('static', filename='img/micro-vendas.png') }}?v=20260227-1" alt="Microempreendedor profissional" loading="lazy" />
+              <i class="fa-solid fa-store"></i>
+              <h3>Microempreendedores</h3>
+              <p>Agendamentos profissionais mesmo trabalhando sozinho.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="beneficios">
+        <div class="container">
+          <div class="section-title" data-aos="fade-up">
+            <span>Benef&iacute;cios reais</span>
+            <h2>Resultado direto no seu caixa</h2>
+          </div>
+          <div class="grid three sales-grid">
+            <article class="card" data-aos="fade-up" data-aos-delay="40">
+              <i class="fa-solid fa-clock"></i>
+              <h3>Agendamento online 24h</h3>
+              <p>Clientes marcam a qualquer hora, sem travar seu dia.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="80">
+              <i class="fa-solid fa-calendar-check"></i>
+              <h3>Organiza&ccedil;&atilde;o autom&aacute;tica</h3>
+              <p>Agenda inteligente evita conflitos e retrabalho.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="120">
+              <i class="fa-solid fa-bell"></i>
+              <h3>Redu&ccedil;&atilde;o de faltas</h3>
+              <p>Confirma&ccedil;&otilde;es e lembretes.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="160">
+              <i class="fa-solid fa-award"></i>
+              <h3>Mais profissionalismo</h3>
+              <p>Seu neg&oacute;cio passa confian&ccedil;a desde o primeiro contato.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="200">
+              <i class="fa-solid fa-user-check"></i>
+              <h3>Facilidade para o cliente</h3>
+              <p>Agendamento simples com poucos cliques.</p>
+            </article>
+            <article class="card" data-aos="fade-up" data-aos-delay="240">
+              <i class="fa-solid fa-chart-line"></i>
+              <h3>Crescimento consistente</h3>
+              <p>Decis&otilde;es melhores com dados reais do seu atendimento.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="telas">
+        <div class="container">
+          <div class="section-title" data-aos="fade-up">
+            <span>Telas do sistema</span>
+            <h2>Conhe&ccedil;a o sistema</h2>
+            <p>
+              Veja as principais telas e entenda, em segundos, como o Goagendy organiza sua rotina.
+            </p>
+          </div>
+          <div class="teaser-stack">
+            <article class="teaser-row" data-aos="fade-right" data-aos-delay="80">
+              <div class="teaser-copy">
+                <span class="teaser-pill">Agenda</span>
+                <h3>Controle visual da rotina</h3>
+                <p>Uma pr&eacute;via do painel de hor&aacute;rios para voc&ecirc; imaginar seu dia todo organizado.</p>
+              </div>
+              <a class="teaser-shot" href="{{ url_for('static', filename='img/agenda-vendas.png') }}?v=20260313-1" data-preview-src="{{ url_for('static', filename='img/agenda-vendas.png') }}?v=20260313-1" aria-label="Ampliar imagem da agenda">
+                <img src="{{ url_for('static', filename='img/agenda-vendas.png') }}?v=20260313-1" alt="Pr&eacute;via da tela de Agenda do Goagendy" loading="lazy" />
+              </a>
+            </article>
+
+            <article class="teaser-row reverse" data-aos="fade-left" data-aos-delay="110">
+              <div class="teaser-copy">
+                <span class="teaser-pill">In&iacute;cio</span>
+                <h3>Vis&atilde;o r&aacute;pida do que importa</h3>
+                <p>Resumo inteligente para bater o olho e entender seu movimento do dia.</p>
+              </div>
+              <a class="teaser-shot" href="{{ url_for('static', filename='img/inicio-vendas.png') }}?v=20260313-1" data-preview-src="{{ url_for('static', filename='img/inicio-vendas.png') }}?v=20260313-1" aria-label="Ampliar imagem da tela inicial">
+                <img src="{{ url_for('static', filename='img/inicio-vendas.png') }}?v=20260313-1" alt="Pr&eacute;via da tela inicial do Goagendy" loading="lazy" />
+              </a>
+            </article>
+
+            <article class="teaser-row" data-aos="fade-right" data-aos-delay="140">
+              <div class="teaser-copy">
+                <span class="teaser-pill">Relat&oacute;rios</span>
+                <h3>N&uacute;meros que viram decis&atilde;o</h3>
+                <p>Relat&oacute;rios claros para acompanhar evolu&ccedil;&atilde;o, faturamento e desempenho.</p>
+              </div>
+              <a class="teaser-shot" href="{{ url_for('static', filename='img/relatorios-vendas.png') }}?v=20260226-7" data-preview-src="{{ url_for('static', filename='img/relatorios-vendas.png') }}?v=20260226-7" aria-label="Ampliar imagem de relat&oacute;rios">
+                <img src="{{ url_for('static', filename='img/relatorios-vendas.png') }}?v=20260226-7" alt="Pr&eacute;via da tela de relat&oacute;rios do Goagendy" loading="lazy" />
+              </a>
+            </article>
+
+            <article class="teaser-row reverse" data-aos="fade-left" data-aos-delay="170">
+              <div class="teaser-copy">
+                <span class="teaser-pill">Dashboard</span>
+                <h3>M&eacute;tricas na m&atilde;o, crescimento no alvo</h3>
+                <p>Indicadores em destaque para ajustar estrat&eacute;gia e aumentar resultado.</p>
+              </div>
+              <a class="teaser-shot" href="{{ url_for('static', filename='img/dashboard-vendas.png') }}?v=20260226-8" data-preview-src="{{ url_for('static', filename='img/dashboard-vendas.png') }}?v=20260226-8" aria-label="Ampliar imagem do dashboard">
+                <img src="{{ url_for('static', filename='img/dashboard-vendas.png') }}?v=20260226-8" alt="Pr&eacute;via da tela de dashboard do Goagendy" loading="lazy" />
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="planos">
+        <div class="container">
+          <div class="trial-banner" id="teste-gratis" data-aos="fade-up">
+            <div>
+              <span class="trial-label">Oferta especial</span>
+              <h3>Teste gr&aacute;tis por 7 dias</h3>
+              <p>Conhe&ccedil;a o sistema completo, sem compromisso, e veja na pr&aacute;tica como sua rotina fica mais organizada.</p>
+            </div>
+            <a class="btn trial" href="/registro-trial">
+              TESTAR GR&Aacute;TIS POR 7 DIAS
+            </a>
+          </div>
+          <div class="section-title" data-aos="fade-up">
+            <span>Planos e pre&ccedil;os</span>
+            <h2>Escolha o plano ideal para sua fase</h2>
+          </div>
+          <div class="grid three pricing">
+            <article class="card price-card" data-aos="fade-up" data-aos-delay="60">
+              <div class="price-header">
+                <h3>Plano B&aacute;sico</h3>
+                <p>R$ 59,00</p>
+              </div>
+              <ul>
+                <li>Acesso a agenda, clientes e servi&ccedil;os</li>
+                <li>1 login (titular)</li>
+                <li>Sem dashboard e relat&oacute;rios</li>
+                <li>Suporte padr&atilde;o</li>
+              </ul>
+              <p class="tagline">Ideal para quem est&aacute; come&ccedil;ando.</p>
+              <a class="btn ghost" href="/checkout-plano?plan=basico" data-plan-target="basico">Assinar agora</a>
+            </article>
+
+            <article class="card price-card highlight" data-aos="fade-up" data-aos-delay="120">
+              <div class="badge">Mais escolhido</div>
+              <div class="price-header">
+                <h3>Plano Padr&atilde;o</h3>
+                <p>R$ 109,00</p>
+              </div>
+              <ul>
+                <li>Tudo do B&aacute;sico</li>
+                <li>Dashboard e relat&oacute;rios liberados</li>
+                <li>2 logins (titular + 1 usu&aacute;rio do Admin)</li>
+                <li>Suporte r&aacute;pido</li>
+              </ul>
+              <p class="tagline">Ideal para neg&oacute;cios em crescimento.</p>
+              <a class="btn primary" href="/checkout-plano?plan=medio" data-plan-target="medio">Escolher Padr&atilde;o</a>
+            </article>
+
+            <article class="card price-card" data-aos="fade-up" data-aos-delay="180">
+              <div class="price-header">
+                <h3>Plano Premium</h3>
+                <p>R$ 197,00</p>
+              </div>
+              <ul>
+                <li>Todas as funcionalidades do sistema</li>
+                <li>Logins ilimitados (criados pelo Admin)</li>
+                <li>Controle de Admin reservado ao login Goagendy</li>
+                <li>Suporte priorit&aacute;rio</li>
+              </ul>
+              <p class="tagline">Ideal para m&aacute;xima performance.</p>
+              <a class="btn ghost" href="/checkout-plano?plan=premium" data-plan-target="premium">Escolher Premium</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="como-funciona">
+        <div class="container">
+          <div class="section-title" data-aos="fade-up">
+            <span>Como funciona</span>
+            <h2>Comece em minutos</h2>
+          </div>
+          <div class="grid three steps">
+            <article class="card step" data-aos="fade-up" data-aos-delay="60">
+              <div class="step-number">1</div>
+              <h3>Escolha o seu plano ideal</h3>
+              <p>Selecione a assinatura ideal para sua fase.</p>
+            </article>
+            <article class="card step" data-aos="fade-up" data-aos-delay="120">
+              <div class="step-number">2</div>
+              <h3>Finalize o pagamento</h3>
+              <p>Pague via Pix ou cart&atilde;o com checkout seguro.</p>
+            </article>
+            <article class="card step" data-aos="fade-up" data-aos-delay="180">
+              <div class="step-number">3</div>
+              <h3>Crie o seu cadastro</h3>
+              <p>Receba o link por e-mail e entre no sistema.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section proof">
+        <div class="container proof-grid">
+          <div class="proof-copy" data-aos="fade-up">
+            <span class="label">Autoridade e confian&ccedil;a</span>
+            <h2>Um sistema f&aacute;cil de usar, r&aacute;pido e profissional</h2>
+            <p>
+              Estruturado para empresas que querem crescer com
+              organiza&ccedil;&atilde;o e credibilidade.
+            </p>
+            <div class="proof-tags">
+              <span>Gest&atilde;o profissional</span>
+              <span>Setup r&aacute;pido</span>
+              <span>Suporte humano</span>
+            </div>
+          </div>
+          <div class="proof-cards" data-aos="fade-up" data-aos-delay="100">
+            <article class="card testimonial">
+              <h3>Depoimentos em breve</h3>
+              <p>
+                Espa&ccedil;o reservado para cases reais de barbearias e est&eacute;ticas.
+              </p>
+              <span class="placeholder">Seu neg&oacute;cio pode ser o pr&oacute;ximo.</span>
+            </article>
+            <article class="card testimonial">
+              <h3>Resultados vis&iacute;veis</h3>
+              <p>
+                Mais atendimentos, menos faltas e clientes mais fi&eacute;is.
+              </p>
+              <span class="placeholder">Conquiste agenda cheia com organiza&ccedil;&atilde;o.</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="assinatura">
+        <div class="container cadastro-grid" data-aos="fade-up">
+          <div class="cadastro-copy">
+            <span class="label">Assinatura segura</span>
+            <h2>Escolha o plano, pague e receba seu link de cadastro</h2>
+            <p>
+              Primeiro voc&ecirc; escolhe o plano e finaliza o pagamento via Pix ou cart&atilde;o.
+              Em seguida, enviamos um e-mail com o link para criar seu acesso.
+            </p>
+            <div class="proof-tags">
+              <span>Pagamento via Pix ou cart&atilde;o</span>
+              <span>Email com link exclusivo</span>
+              <span>Ativa&ccedil;&atilde;o imediata</span>
+            </div>
+          </div>
+          <div class="cadastro-form">
+            <div class="form-row">
+              <p><strong>Pronto para assinar?</strong></p>
+              <a class="btn primary" href="/checkout-plano?plan=premium" data-plan-target="premium">Escolher meu plano</a>
+            </div>
+            <div class="form-row">
+              <p><strong>Precisa de ajuda?</strong></p>
+              <a class="btn ghost" href="https://wa.me/5575999999999" target="_blank" rel="noopener">Falar no WhatsApp</a>
+              <a class="btn ghost" href="mailto:goagendysuporte@gmail.com">Enviar e-mail</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container cta-inner" data-aos="zoom-in">
+          <div>
+            <h2>Pronto para transformar sua agenda?</h2>
+            <p>Assine agora e comece a receber agendamentos hoje mesmo.</p>
+          </div>
+          <a class="btn primary" href="/checkout-plano?plan=premium" data-plan-target="premium">Assinar agora</a>
+        </div>
+      </section>
+
+      <section class="section alt" id="assinante">
+        <div class="container cadastro-grid" data-aos="fade-up">
+          <div class="cadastro-copy">
+            <span class="label">&Aacute;rea do assinante</span>
+            <h2>J&aacute; possui plano ativo?</h2>
+            <p>
+              Acesso exclusivo para quem concluiu o pagamento e criou o cadastro via e-mail.
+              Use o mesmo e-mail e senha para entrar no sistema.
+            </p>
+            <div class="proof-tags">
+              <span>Acesso ao sistema</span>
+              <span>Suporte dedicado</span>
+              <span>Conta verificada</span>
+            </div>
+          </div>
+          <div class="cadastro-form">
+            <div class="form-row">
+              <p><strong>Acessar o sistema</strong></p>
+              <a class="btn primary" href="/login">Entrar no sistema</a>
+            </div>
+            <div class="form-row">
+              <p><strong>Contato com suporte</strong></p>
+              <a class="btn ghost" href="https://wa.me/5575999999999" target="_blank" rel="noopener">Falar no WhatsApp</a>
+              <a class="btn ghost" href="mailto:goagendysuporte@gmail.com">Enviar e-mail</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div>
+          <h3>Goagendy</h3>
+          <p>Agendamentos simples, r&aacute;pidos e inteligentes.</p>
+        </div>
+        <div>
+          <h4>Contato</h4>
+          <p><i class="fa-brands fa-whatsapp"></i> (75) 99999-9999</p>
+          <p><i class="fa-solid fa-envelope"></i> goagendysuporte@gmail.com</p>
+        </div>
+        <div>
+          <h4>Atendimento</h4>
+          <p>Seg a Sex &bull; 08h &agrave;s 18h</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 Goagendy. Todos os direitos reservados.
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='vendor/aos/aos.js') }}?v=20260226-landing-aos-local-1"></script>
+    <script src="{{ url_for('static', filename='js/landing.js', v='20260313-landing-lightbox-2') }}"></script>
+
+    <div class="landing-lightbox" id="landingLightbox" aria-hidden="true" hidden>
+      <div class="landing-lightbox__backdrop" data-lightbox-close="1"></div>
+      <div class="landing-lightbox__content" role="dialog" aria-modal="true" aria-label="Pr&eacute;-visualiza&ccedil;&atilde;o da imagem">
+        <button type="button" class="landing-lightbox__close" data-lightbox-close="1" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img id="landingLightboxImg" src="" alt="Pr&eacute;-visualiza&ccedil;&atilde;o ampliada" loading="lazy" />
+      </div>
+    </div>
+  </body>
+</html>

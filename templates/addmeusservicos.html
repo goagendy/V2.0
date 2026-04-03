@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/addmeusservicos.css', v='20260317-meus-servicos-modal-2') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Meus serviços</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init modal-shell header-shift-left" data-disable-toasts="1">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Serviços{% endset %}
+{% include '_app_header.html' %}
+
+<main>
+        <div class="container">
+            <img src="/static/icon/icone.png" alt="icone">
+
+            <div class="acoes-topo">
+                <a href="{{ url_for('servicos_novo') }}" class="btn-add-servico">
+                    <i class="fa-solid fa-plus"></i>
+                    Cadastrar novo serviço
+                </a>
+                <form
+                    action="{{ url_for('importar_servicos') }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    id="formImportarServicos"
+                    class="form-importar-servicos"
+                >
+                    <input
+                        id="inputImportarServicos"
+                        type="file"
+                        name="arquivo_servicos"
+                        accept=".xlsx,.csv"
+                        hidden
+                    >
+                    <label for="inputImportarServicos" class="btn-add-servico btn-importar-servico" id="btnImportarServicos">
+                        <i class="fa-solid fa-file-import"></i>
+                        Importar serviços
+                    </label>
+                </form>
+                <a href="{{ url_for('baixar_modelo_importacao_servicos') }}" class="btn-add-servico btn-modelo-servico">
+                    <i class="fa-solid fa-file-excel"></i>
+                    Baixar modelo
+                </a>
+            </div>
+            <p class="importacao-hint-servicos">
+                Importação via Excel/CSV: use cabeçalho <strong>NOME</strong>, <strong>VALOR</strong> e <strong>DURACAO</strong>.
+                <strong>CATEGORIA</strong> é opcional.
+            </p>
+            <div id="importacaoFeedbackServicos"></div>
+            <div id="importProgressCardServicos" class="import-progress-modal" hidden aria-hidden="true">
+                <div class="import-progress-modal__backdrop"></div>
+                <div class="import-progress-modal__panel" role="status" aria-live="polite">
+                    <div class="import-progress-modal__icon">
+                        <span class="import-progress-modal__spinner" id="importProgressSpinnerServicos"></span>
+                        <span class="import-progress-modal__check" id="importProgressCheckServicos">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                    </div>
+                    <div class="import-progress-head">
+                        <h3 id="importProgressTituloServicos">Importando serviços...</h3>
+                        <p id="importProgressSubtituloServicos">Processando registros</p>
+                    </div>
+                    <div class="import-progress-track" aria-hidden="true">
+                        <div id="importProgressBarServicos" class="import-progress-bar"></div>
+                    </div>
+                    <div id="importProgressPercentServicos" class="import-progress-percent">0%</div>
+                </div>
+            </div>
+
+
+            <div class="tabela-servicos">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Serviço</th>
+                            <th>Categoria</th>
+                            <th>Valor</th>
+                            <th>Comissão</th>
+                            <th>Duração</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    
+<tbody>
+    {% for servico in servicos %}
+    <tr>
+        <td data-label="Serviço">{{ servico.nome }}</td>
+        <td data-label="Categoria">{{ servico.categoria_nome or '-' }}</td>
+
+        <td data-label="Valor">R$ {{ "%.2f"|format(servico.valor_num) }}</td>
+        <td data-label="Comissão">{{ servico.comissao_txt }}</td>
+
+        <td data-label="Duração">{{ servico.duracao }}</td>
+
+        <td class="acoes" data-label="Ações">
+            <a href="{{ url_for('editar_servico', id=servico.id) }}" class="btn-editar">
+                <i class="fa-solid fa-pen"></i>
+            </a>
+
+          <form action="{{ url_for('excluir_servico', id=servico.id) }}" method="POST" class="form-excluir">
+    <button type="submit" class="btn-excluir">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+    </form>
+
+    </tr>
+    {% endfor %}
+</tbody>
+
+                </table>
+                {% if not servicos %}
+                <div class="tabela-vazia">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <p>Nenhum serviço cadastrado ainda. Comece clicando no botão acima.</p>
+                </div>
+                {% endif %}
+            </div>
+
+
+
+
+
+
+
+
+
+        </div>
+    </main>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <!--
+    <footer class="footer">
+        <div class="footer-conteudo">
+
+            <div class="footer-goagendy">
+                <h3>Goagendy</h3>
+                <p>Agendamentos simples, rápidos e inteligentes para o seu negócio.</p>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Links rápidos</h4>
+                <ul>
+                    <li><a href="#">Agenda</a></li>
+                    <li><a href="{{url_for('clientes')}}">Clientes</a></li>
+                    <li><a href="{{url_for('servicos')}}">Serviços</a></li>
+                    <li><a href="#">Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Funcionalidades</h4>
+                <ul>
+                    <li>Agendamento online</li>
+                    <li>Check-out e pagamentos</li>
+                    <li>Controle financeiro</li>
+                    <li>Relatórios inteligentes</li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Suporte</h4>
+                <p><a href="#"><i class="fa-brands fa-whatsapp"></i> (75) 99999-9999</a></p>
+                <p><a href="#"><i class="fa-solid fa-envelope"></i> goagendysuporte@gmail.com</a></p>
+                <p>Seg à Sex • 08h às 18h</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2025 Goagendy • Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+-->
+
+
+<!-- MODAL CONFIRMAR -->
+<div class="modal-overlay" id="modalExcluir">
+    <div class="modal-box">
+        <h3>Excluir serviço?</h3>
+        <p>Essa ação não pode ser desfeita.</p>
+
+        <div class="modal-actions">
+            <button class="btn-cancelar" id="cancelarExcluir">Cancelar</button>
+            <button class="btn-confirmar" id="confirmarExcluir">Excluir</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastSucesso">
+    Serviço excluído com sucesso
+</div>
+
+
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+
+<script src="{{ url_for('static', filename='js/addmeusservicos.js', v='20260304-voltar-no-x-2') }}"></script>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

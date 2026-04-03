@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Admin</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/config_usuarios.css', v='20260331-admin-profiles-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {% if not command_home_enabled %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    {% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1" data-trial-user-limit="{{ '1' if bloqueia_adicionar_usuario_trial else '0' }}" data-owner-management-mode="{{ '1' if usa_perfis_proprietario else '0' }}">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Admin{% endset %}
+{% include '_app_header.html' %}
+
+<main>
+        <section class="usuarios-topo">
+            <div class="usuarios-titulo">
+                <h2>
+                    Gerenciamento de Usu&aacute;rios
+                    <span id="usuariosTotal" class="usuarios-total">(0)</span>
+                </h2>
+                <p>
+                    {% if usa_perfis_proprietario %}
+                    Gerencie usu&aacute;rios do sistema e defina o perfil de acesso de cada um.
+                    {% else %}
+                    Gerencie usu&aacute;rios do sistema e suas permiss&otilde;es.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="usuarios-acoes">
+                <button class="btn-adicionar btn-adicionar--primary" id="btnAdicionarUsuario">
+                    <i class="fa-solid fa-user-plus"></i> Adicionar Usu&aacute;rio
+                </button>
+                <form method="post" action="{{ url_for('admin_logout') }}">
+                    <button type="submit" class="btn-adicionar btn-adicionar--danger">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sair do ADM
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="usuarios-filtros">
+            <label for="buscaUsuarios" class="filtro-busca">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                    type="text"
+                    id="buscaUsuarios"
+                    placeholder="Buscar usu&aacute;rio por nome ou email"
+                    autocomplete="off"
+                >
+            </label>
+        </section>
+
+        <div id="usuariosEstado" class="usuarios-estado" aria-live="polite"></div>
+
+        <section class="usuarios-cards" id="usuariosCards">
+            <!-- Cards de usuários serão gerados via JS -->
+        </section>
+
+        <section class="usuarios-logs">
+            <h3>Logs do Admin</h3>
+            <div id="adminLogs"></div>
+        </section>
+
+        <div class="modal" id="modalUsuario">
+            <div class="modal-conteudo">
+                <span class="fechar" id="fecharModal">&times;</span>
+                <h3 id="tituloModal">Adicionar Usu&aacute;rio</h3>
+                <form id="formUsuario">
+                    <input type="hidden" id="usuarioId" name="usuario_id">
+                    <label for="nomeUsuario">Nome:</label>
+                    <input type="text" id="nomeUsuario" name="nome" required>
+
+                    <label for="emailUsuario">Email:</label>
+                    <input type="email" id="emailUsuario" name="email" required>
+
+                    <label for="numeroUsuario">Telefone:</label>
+                    <input type="text" id="numeroUsuario" name="numero" required>
+
+                    <label for="senhaUsuario">Senha:</label>
+                    <input type="password" id="senhaUsuario" name="senha" required>
+
+                    {% if usa_perfis_proprietario %}
+                    <div class="perfil-acesso-bloco">
+                        <label for="perfilAcessoUsuario">Perfil:</label>
+                        <select id="perfilAcessoUsuario" name="perfil_acesso" required>
+                            <option value="">Selecione um perfil</option>
+                            {% for perfil in perfis_acesso_opcoes %}
+                            <option value="{{ perfil.key }}">{{ perfil.label }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="perfil-acesso-resumo" id="perfilAcessoResumo">
+                            <strong id="perfilAcessoResumoTitulo">Selecione um perfil</strong>
+                            <p id="perfilAcessoResumoDescricao">As permiss&otilde;es do usu&aacute;rio ser&atilde;o aplicadas automaticamente conforme o perfil escolhido.</p>
+                        </div>
+
+                        <div class="perfil-acesso-lista">
+                            {% for perfil in perfis_acesso_opcoes %}
+                            <article class="perfil-acesso-item" data-perfil-card="{{ perfil.key }}">
+                                <strong>{{ perfil.label }}</strong>
+                                <span>{{ perfil.summary }}</span>
+                            </article>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <fieldset>
+                        <legend>Permiss&otilde;es</legend>
+                        <div class="permissao-atalho">
+                            <label><input type="checkbox" id="permissoesTodas"> Todas as p&aacute;ginas liberadas</label>
+                            <p>Libera de uma vez os m&oacute;dulos principais, configura&ccedil;&otilde;es detalhadas, central de notifica&ccedil;&otilde;es e acesso administrativo.</p>
+                        </div>
+                        <div class="permissao-checklist">
+                            <div class="permissao-grupo">
+                                <h4>Opera&ccedil;&atilde;o</h4>
+                                <div class="permissao-grid">
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="agenda"> Agenda</label>
+                                        <small>Libera a agenda principal e a opera&ccedil;&atilde;o de agendamentos.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="clientes"> Clientes</label>
+                                        <small>Libera cadastro, edi&ccedil;&atilde;o, perfil e importa&ccedil;&atilde;o de clientes.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="checkout"> Check-out</label>
+                                        <small>Libera fechamento de atendimentos e registro de pagamentos.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="crm"> CRM</label>
+                                        <small>Libera rela&ccedil;&atilde;o de clientes, retorno e reativa&ccedil;&atilde;o.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="tutorial"> Tutorial</label>
+                                        <small>Libera o tutorial guiado e os materiais de orienta&ccedil;&atilde;o.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="central_notificacoes"> Central de notifica&ccedil;&otilde;es</label>
+                                        <small>Libera a central com avisos operacionais, alertas e leitura de eventos.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="permissao-grupo">
+                                <h4>Gest&atilde;o</h4>
+                                <div class="permissao-grid">
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="servicos"> Servi&ccedil;os</label>
+                                        <small>Libera cat&aacute;logo, categorias, edi&ccedil;&atilde;o e novos servi&ccedil;os.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="dashboard"> Dashboard</label>
+                                        <small>Libera indicadores e vis&otilde;es consolidadas do neg&oacute;cio.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="relatorios"> Relat&oacute;rios</label>
+                                        <small>Libera relat&oacute;rios operacionais e consultas gerenciais.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="despesas"> Despesas</label>
+                                        <small>Libera o controle de despesas e sa&iacute;das financeiras.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="permissao-grupo">
+                                <h4>Configura&ccedil;&atilde;o e Administra&ccedil;&atilde;o</h4>
+                                <div class="permissao-grid">
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="configuracoes"> Configura&ccedil;&otilde;es</label>
+                                        <small>Libera a tela principal de configura&ccedil;&otilde;es e o painel de organiza&ccedil;&atilde;o do sistema.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="config_profissionais"> Profissionais</label>
+                                        <small>Libera o gerenciamento da equipe e dos profissionais cadastrados.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="config_horarios"> Hor&aacute;rios</label>
+                                        <small>Libera a configura&ccedil;&atilde;o de hor&aacute;rios e disponibilidade.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="config_status"> Status</label>
+                                        <small>Libera os status de agendamento e fluxos operacionais.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="config_notificacoes"> Notifica&ccedil;&otilde;es</label>
+                                        <small>Libera os modelos e ajustes de notifica&ccedil;&atilde;o do sistema.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="config_comissoes"> Comiss&otilde;es</label>
+                                        <small>Libera regras, autentica&ccedil;&atilde;o extra e controles de comiss&atilde;o.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="config_empresa"> Empresa</label>
+                                        <small>Libera dados oficiais, identidade visual e informa&ccedil;&otilde;es da empresa.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="admin"> Admin</label>
+                                        <small>Libera o login administrativo e o gerenciamento de usu&aacute;rios.</small>
+                                    </div>
+                                    <div class="permissao-item">
+                                        <label><input type="checkbox" name="permissoes" value="controle"> Controle</label>
+                                        <small>Libera o acesso ao painel de controle avan&ccedil;ado. Para o propriet&aacute;rio, esse acesso ainda segue a valida&ccedil;&atilde;o master.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                    {% endif %}
+
+                    <button type="submit" class="btn-salvar">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/config_usuarios.js', v='20260331-admin-profiles-2') }}"></script>
+    {% if not command_home_enabled %}
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+    <div id="support-modal" class="support-modal" aria-hidden="true">
+        <div class="support-modal__backdrop" data-support-close="true"></div>
+        <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+            <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="support-modal__header">
+                <div class="support-modal__icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <h3 id="supportTitle">Suporte Goagendy</h3>
+                    <p>Como prefere falar com a gente?</p>
+                </div>
+            </div>
+
+            <div class="support-modal__actions">
+                <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+                    <i class="fa-solid fa-envelope"></i>
+                    E-mail
+                </a>
+                <a class="support-action" href="#" data-support-hours="true">
+                    <i class="fa-solid fa-clock"></i>
+                    Hor&aacute;rios
+                </a>
+            </div>
+
+            <div class="support-modal__hours" id="supportHours">
+                Seg a Sex • 08h &agrave;s 18h
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+
+    <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+        <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+        <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="confirm-modal__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle">Confirmar a&ccedil;&atilde;o</h3>
+            <p id="confirmMessage">Tem certeza?</p>
+            <div class="confirm-modal__actions">
+                <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+                <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260302-no-floating-logo-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

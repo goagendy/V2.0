@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goagendy - FAQ</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/faq.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="menu-parity-init">
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+  {% set app_header_title_html %}FAQ{% endset %}
+{% include '_app_header.html' %}
+
+<main class="faq-main">
+    <section class="faq-hero">
+      <h2>Central de Ajuda Goagendy</h2>
+      <p>Perguntas recentes e orientações práticas para usar o sistema no dia a dia.</p>
+      <a class="faq-cta" href="{{ url_for('tutorial') }}"><i class="fa-solid fa-circle-play"></i> Ver tutoriais em vídeo</a>
+    </section>
+
+    <section class="faq-filtros">
+      <div class="faq-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="faqSearch" type="text" placeholder="Buscar na FAQ (ex.: agenda, cliente, pagamento)">
+      </div>
+      <div class="faq-categorias" id="faqCategorias">
+        <button type="button" class="faq-chip ativo" data-categoria="todas">Todas</button>
+        <button type="button" class="faq-chip" data-categoria="agenda">Agenda</button>
+        <button type="button" class="faq-chip" data-categoria="clientes">Clientes</button>
+        <button type="button" class="faq-chip" data-categoria="financeiro">Financeiro</button>
+        <button type="button" class="faq-chip" data-categoria="configuracoes">Configurações</button>
+      </div>
+    </section>
+
+    <section class="faq-grid">
+      <article class="faq-card" data-categoria="agenda">
+        <h3>Como criar um agendamento?</h3>
+        <p>Entre em Agenda, clique em Novo agendamento, selecione cliente, serviço, profissional e horário.</p>
+      </article>
+      <article class="faq-card" data-categoria="agenda">
+        <h3>Como confirmar presença do cliente?</h3>
+        <p>Na Agenda, abra o agendamento e altere o status para Confirmado.</p>
+      </article>
+      <article class="faq-card" data-categoria="financeiro">
+        <h3>Como finalizar com pagamento?</h3>
+        <p>Acesse Check-out, localize o agendamento, informe a forma de pagamento e finalize.</p>
+      </article>
+      <article class="faq-card" data-categoria="configuracoes">
+        <h3>Como cadastrar serviços?</h3>
+        <p>Vá em Serviços e use Novo serviço para definir nome, valor, duração e comissão.</p>
+      </article>
+      <article class="faq-card" data-categoria="financeiro">
+        <h3>Como ver resultados financeiros?</h3>
+        <p>Use Relatórios, Dashboard e Despesas para acompanhar receita e performance.</p>
+      </article>
+      <article class="faq-card" data-categoria="configuracoes">
+        <h3>Como gerenciar permissões dos usuários?</h3>
+        <p>Em Configurações &gt; Usuários, admin pode criar usuários e controlar acessos por módulo.</p>
+      </article>
+      <article class="faq-card" data-categoria="clientes">
+        <h3>Como cadastrar um cliente novo?</h3>
+        <p>Vá em Clientes, clique em Novo cliente e preencha nome e telefone para salvar.</p>
+      </article>
+      <article class="faq-card" data-categoria="clientes">
+        <h3>Como encontrar histórico do cliente?</h3>
+        <p>No CRM e na Agenda você pode abrir o resumo com últimas visitas e serviços realizados.</p>
+      </article>
+    </section>
+    <p id="faqSemResultado" class="faq-sem-resultado" hidden>Nenhuma pergunta encontrada com esse filtro.</p>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/faq.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

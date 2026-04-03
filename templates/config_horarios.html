@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Goagendy - Horários</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/config_horarios.css', v='20260305-horarios-loading-3') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1">
+
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+<!-- HEADER -->
+    {% set app_header_title_html %}Horários{% endset %}
+{% include '_app_header.html' %}
+
+<!-- CONTEÚDO -->
+    <main class="conteudo">
+
+        <div class="horarios-container">
+            <div class="horarios-header">
+                <div>
+                    <h2>Hor&aacute;rios de Atendimento</h2>
+                    <p class="horarios-sub">Defina hor&aacute;rios, intervalos e dias fechados.</p>
+                </div>
+                <div class="horarios-legend">
+                    <span class="legend-item"><span class="legend-dot aberto"></span>Aberto</span>
+                    <span class="legend-item"><span class="legend-dot fechado"></span>Fechado</span>
+                </div>
+            </div>
+
+            <div class="agenda-intervalo-config">
+                <label for="intervaloAgenda">Tempo de Intervalo da Agenda</label>
+                <select id="intervaloAgenda">
+                    <option value="5">5 minutos</option>
+                    <option value="10">10 minutos</option>
+                    <option value="15" selected>15 minutos</option>
+                    <option value="20">20 minutos</option>
+                    <option value="30">30 minutos</option>
+                </select>
+            </div>
+
+            <!-- SEGUNDA -->
+            <div class="dia" data-dia="1">
+                <div class="dia-header">
+                    <h3>Segunda-feira</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="18:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(1)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TERÇA -->
+            <div class="dia" data-dia="2">
+                <div class="dia-header">
+                    <h3>Ter&ccedil;a-feira</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="18:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(2)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUARTA -->
+            <div class="dia" data-dia="3">
+                <div class="dia-header">
+                    <h3>Quarta-feira</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="18:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(3)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUINTA -->
+            <div class="dia" data-dia="4">
+                <div class="dia-header">
+                    <h3>Quinta-feira</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="18:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(4)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEXTA -->
+            <div class="dia" data-dia="5">
+                <div class="dia-header">
+                    <h3>Sexta-feira</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="18:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(5)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SÁBADO -->
+            <div class="dia" data-dia="6">
+                <div class="dia-header">
+                    <h3>S&aacute;bado</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="12:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(6)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOMINGO -->
+            <div class="dia" data-dia="0">
+                <div class="dia-header">
+                    <h3>Domingo</h3>
+                    <label class="check-fechado">
+                        <input type="checkbox" class="fechado"> Fechado
+                    </label>
+                </div>
+                <div class="dia-body">
+                    <div class="horas">
+                        <div class="hora-campo">
+                            <span>In&iacute;cio</span>
+                            <input type="time" class="inicio" value="08:00">
+                        </div>
+                        <span class="ate">at&eacute;</span>
+                        <div class="hora-campo">
+                            <span>Fim</span>
+                            <input type="time" class="fim" value="18:00">
+                        </div>
+                    </div>
+                    <div class="intervalos">
+                        <button class="btn-intervalo" onclick="addIntervalo(0)">
+                            <i class="fa-solid fa-plus"></i> Adicionar intervalo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- BOTÃO SALVAR -->
+            <button class="btn-salvar" onclick="salvarHorarios()">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar horários
+            </button>
+        </div>
+
+
+    </main>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='js/config_horarios.js', v='20260305-horarios-loading-4') }}"></script>
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="modalLoadingHorarios" class="loading-modal" aria-hidden="true">
+    <div class="loading-modal__backdrop"></div>
+    <div class="loading-modal__content" role="dialog" aria-modal="true" aria-labelledby="loadingHorariosTitle">
+      <div id="loadingHorariosSpinner" class="loading-modal__spinner" aria-hidden="true"></div>
+      <h3 id="loadingHorariosTitle">Salvando horários</h3>
+      <p id="loadingHorariosSubtitle">Aguarde alguns segundos...</p>
+    </div>
+  </div>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260302-no-floating-logo-1') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

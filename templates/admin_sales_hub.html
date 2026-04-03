@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Vendas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_sales_hub.css', v='20260331-sales-operational-3') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260327-global-header-6') }}">
+</head>
+<body class="menu-parity-init sales-hub-page"
+      data-sales-today="{{ sales_today }}"
+      data-sales-default-seller="{{ sales_default_seller_id }}"
+      data-sales-plan-prices='{{ sales_plan_prices|tojson }}'>
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Vendas{% endset %}
+{% set app_header_title_link = url_for('init') %}
+{% set app_header_back_href = url_for('init') %}
+    {% set app_header_back_force_fallback = true %}
+    {% set app_header_show_search = false %}
+    {% set app_header_show_quick = false %}
+    {% include '_app_header.html' %}
+
+    <main class="sales-shell">
+        <section class="sales-command">
+            <div class="sales-command__copy">
+                <span class="sales-eyebrow">M&oacute;dulo operacional</span>
+                <h2>Registre, acompanhe e avance vendas.</h2>
+                <p>Um lugar para o time comercial operar o funil, n&atilde;o apenas observar.</p>
+            </div>
+            <div class="sales-command__actions">
+                <a class="sales-nav-link" href="{{ url_for('init') }}"><i class="fa-solid fa-house"></i> Init</a>
+                {% if permissoes_usuario.modulo_dashboard_executivo %}
+                <a class="sales-nav-link" href="{{ url_for('admin_controle_dashboard') }}"><i class="fa-solid fa-chart-line"></i> Dashboard Executivo</a>
+                {% endif %}
+                {% if permissoes_usuario.modulo_suporte %}
+                <a class="sales-nav-link" href="{{ url_for('admin_controle_suporte') }}"><i class="fa-solid fa-headset"></i> Suporte Operacional</a>
+                {% endif %}
+                {% if permissoes_usuario.admin %}
+                <a class="sales-nav-link" href="{{ url_for('config_usuarios') }}"><i class="fa-solid fa-users-gear"></i> Admin</a>
+                {% endif %}
+                <button type="button" class="sales-primary-btn" id="btnNovaVenda">
+                    <i class="fa-solid fa-plus"></i>
+                    Nova Venda
+                </button>
+            </div>
+        </section>
+
+        <section class="sales-summary-grid" id="salesSummaryGrid">
+            <article class="sales-summary-card">
+                <span>Negocia&ccedil;&otilde;es em aberto</span>
+                <strong id="salesSummaryOpen">0</strong>
+                <small>Vendas em andamento no pipeline</small>
+            </article>
+            <article class="sales-summary-card">
+                <span>Valor em aberto</span>
+                <strong id="salesSummaryValue">R$ 0,00</strong>
+                <small>Volume financeiro ainda em negocia&ccedil;&atilde;o</small>
+            </article>
+            <article class="sales-summary-card">
+                <span>Fechadas no m&ecirc;s</span>
+                <strong id="salesSummaryClosed">0</strong>
+                <small>Convers&otilde;es efetivamente ganhas</small>
+            </article>
+            <article class="sales-summary-card">
+                <span>Ticket m&eacute;dio</span>
+                <strong id="salesSummaryTicket">R$ 0,00</strong>
+                <small>M&eacute;dia das vendas fechadas</small>
+            </article>
+        </section>
+
+        <section class="sales-board-panel">
+            <div class="sales-panel-head">
+                <div>
+                    <span class="sales-eyebrow">Pipeline visual</span>
+                    <h3>Funil operacional</h3>
+                </div>
+                <div class="sales-panel-head__hint">
+                    <i class="fa-solid fa-hand"></i>
+                    Arraste os cards para mover a etapa.
+                </div>
+            </div>
+            <div class="sales-board" id="salesBoard"></div>
+        </section>
+
+        <section class="sales-control-grid">
+            <article class="sales-table-panel">
+                <div class="sales-panel-head sales-panel-head--stack">
+                    <div>
+                        <span class="sales-eyebrow">Controle e performance</span>
+                        <h3>Listagem de vendas</h3>
+                    </div>
+                    <div class="sales-filters">
+                        <label>
+                            <span>Vendedor</span>
+                            <select id="salesFilterSeller">
+                                <option value="">Todos</option>
+                                {% for seller in sales_sellers %}
+                                <option value="{{ seller.id }}">{{ seller.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Status</span>
+                            <select id="salesFilterStatus">
+                                <option value="todos">Todos</option>
+                                {% for status in sales_status_options %}
+                                <option value="{{ status.key }}">{{ status.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <span>Per&iacute;odo</span>
+                            <select id="salesFilterPeriod">
+                                <option value="30d">&Uacute;ltimos 30 dias</option>
+                                <option value="7d">&Uacute;ltimos 7 dias</option>
+                                <option value="90d">&Uacute;ltimos 90 dias</option>
+                                <option value="mes_atual">M&ecirc;s atual</option>
+                                <option value="hoje">Hoje</option>
+                                <option value="todos">Todos</option>
+                            </select>
+                        </label>
+                        <button type="button" class="sales-secondary-btn" id="salesRefreshBtn">
+                            <i class="fa-solid fa-rotate"></i>
+                            Atualizar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sales-table-wrap">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Vendedor</th>
+                                <th>Servi&ccedil;o</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                                <th>Etapa</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <tr>
+                                <td colspan="8" class="sales-table__empty">Carregando vendas...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <aside class="sales-side-panel">
+                <div class="sales-panel-head">
+                    <div>
+                        <span class="sales-eyebrow">Equipe</span>
+                        <h3>Ranking r&aacute;pido</h3>
+                    </div>
+                </div>
+                <div class="sales-leaderboard" id="salesLeaderboard">
+                    <div class="sales-empty-card">
+                        <strong>Sem performance ainda</strong>
+                        <p>O ranking aparece assim que as vendas forem registradas.</p>
+                    </div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <div class="sales-modal" id="salesModal" aria-hidden="true">
+        <div class="sales-modal__backdrop" data-sales-modal-close="1"></div>
+        <div class="sales-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="salesModalTitle">
+            <button type="button" class="sales-modal__close" data-sales-modal-close="1" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="sales-modal__header">
+                <span class="sales-eyebrow">Registro de venda</span>
+                <h3 id="salesModalTitle">Nova Venda</h3>
+                <p>Preencha os dados essenciais para colocar a venda no funil.</p>
+            </div>
+
+            <form id="salesForm" class="sales-form">
+                <input type="hidden" id="salesId">
+
+                <div class="sales-form__grid sales-form__grid--two">
+                    <label>
+                        <span>Cliente</span>
+                        <input type="text" id="salesClienteNome" list="salesClientList" placeholder="Nome do cliente" required>
+                    </label>
+                    <label>
+                        <span>Servi&ccedil;o ou pacote</span>
+                        <input type="text" id="salesServicoNome" list="salesServiceList" placeholder="Ex: Pacote Premium" required>
+                    </label>
+                </div>
+
+                <div class="sales-form__grid sales-form__grid--four">
+                    <label>
+                        <span>Valor</span>
+                        <input type="number" id="salesValor" min="0" step="0.01" placeholder="0,00" required>
+                    </label>
+                    <label>
+                        <span>Vendedor respons&aacute;vel</span>
+                        <select id="salesVendedorId" required>
+                            <option value="">Selecione</option>
+                            {% for seller in sales_sellers %}
+                            <option value="{{ seller.id }}">{{ seller.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Etapa</span>
+                        <select id="salesEtapa">
+                            {% for stage in sales_stage_options %}
+                            <option value="{{ stage.key }}">{{ stage.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Status</span>
+                        <select id="salesStatus">
+                            {% for status in sales_status_options %}
+                            <option value="{{ status.key }}">{{ status.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+
+                <div class="sales-form__grid sales-form__grid--three">
+                    <label>
+                        <span>Origem</span>
+                        <select id="salesOrigem">
+                            {% for origin in sales_origin_options %}
+                            <option value="{{ origin.key }}">{{ origin.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <span>Data</span>
+                        <input type="date" id="salesDataVenda" value="{{ sales_today }}" required>
+                    </label>
+                    <label class="sales-form__hint-card">
+                        <span>Atalho operacional</span>
+                        <small>Crie, avance no pipeline e edite sempre que a negocia&ccedil;&atilde;o mudar.</small>
+                    </label>
+                </div>
+
+                <label>
+                    <span>Observa&ccedil;&otilde;es</span>
+                    <textarea id="salesObservacoes" rows="4" placeholder="Anota&ccedil;&otilde;es comerciais, contexto da conversa ou pr&oacute;ximo passo."></textarea>
+                </label>
+
+                <div class="sales-form__actions">
+                    <button type="button" class="sales-secondary-btn" data-sales-modal-close="1">Cancelar</button>
+                    <button type="submit" class="sales-primary-btn" id="salesSubmitBtn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Salvar venda
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <datalist id="salesClientList">
+        {% for client_name in sales_client_names %}
+        <option value="{{ client_name }}"></option>
+        {% endfor %}
+    </datalist>
+
+    <datalist id="salesServiceList">
+        {% for service_name in sales_service_names %}
+        <option value="{{ service_name }}"></option>
+        {% endfor %}
+    </datalist>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260324-solicitacoes-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin_sales_hub.js', v='20260331-sales-operational-3') }}"></script>
+</body>
+</html>

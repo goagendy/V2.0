@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='20260323-dashboard-pink-12') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init header-shift-left">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title = 'Dashboard - ' ~ (session.get('empresa') or '') %}
+{% include '_app_header.html' %}
+
+<main class="conteudo dashboard-page dashboard-corporate">
+        <div class="corp-shell">
+            <aside class="corp-side">
+                <h2>Painel</h2>
+                <ul>
+                    <li><a href="#kpis"><i class="fa-solid fa-table-columns"></i> Visão geral</a></li>
+                    <li><a href="#analiticos"><i class="fa-solid fa-chart-line"></i> Analíticos</a></li>
+                    <li><a href="#equipe"><i class="fa-solid fa-users"></i> Equipe</a></li>
+                    <li><a href="#operacao"><i class="fa-solid fa-clipboard-list"></i> Operação</a></li>
+                </ul>
+            </aside>
+
+            <section class="corp-main">
+                <section class="corp-head">
+                    <div class="corp-mark">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <strong>Goagendy Analytics</strong>
+                    </div>
+                </section>
+
+                <section class="dashboard-topo">
+                    <div class="filtros-periodo">
+                        <label for="dataInicioSelect">In&iacute;cio:</label>
+                        <input type="date" id="dataInicioSelect">
+
+                        <label for="dataFimSelect">Fim:</label>
+                        <input type="date" id="dataFimSelect">
+
+                        <label for="profissionalSelect">Profissional:</label>
+                        <select id="profissionalSelect">
+                            <option value="">Todos</option>
+                        </select>
+
+                        <button type="button" class="btn-filtro-aplicar" id="btnAplicarPeriodo">Aplicar</button>
+                        <span class="periodo-ativo" id="periodoAtivo">-</span>
+                    </div>
+                </section>
+
+                <section class="kpi-grid" id="kpis">
+                    <article class="kpi-card destaque">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Lucro do m&ecirc;s</span>
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiLucro">R$ 0,00</div>
+                        <div class="kpi-sub" id="kpiMes">M&ecirc;s atual</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Taxa de atendimento</span>
+                            <i class="fa-solid fa-percent"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiTaxa">0%</div>
+                        <div class="kpi-sub">Atendidos x Agendados</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Despesas</span>
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiDespesas">R$ 0,00</div>
+                        <div class="kpi-sub">No per&iacute;odo</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Agendamentos</span>
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiAgendamentos">0</div>
+                        <div class="kpi-sub">Total do m&ecirc;s</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Atendidos</span>
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiAtendidos">0</div>
+                        <div class="kpi-sub">No per&iacute;odo</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Clientes</span>
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiClientes">0</div>
+                        <div class="kpi-sub">Ativos</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Comiss&atilde;o total</span>
+                            <i class="fa-solid fa-money-bill-trend-up"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiComissoes">R$ 0,00</div>
+                        <div class="kpi-sub">No per&iacute;odo</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-topo">
+                            <span class="kpi-label">Categoria destaque</span>
+                            <i class="fa-solid fa-tags"></i>
+                        </div>
+                        <div class="kpi-valor" id="kpiCategoriaTop">-</div>
+                        <div class="kpi-sub" id="kpiCategoriaTopSub">Sem vendas no período</div>
+                    </article>
+                </section>
+
+                <section class="dashboard-grid" id="analiticos">
+                    <article class="painel grafico">
+                        <div class="painel-header">
+                            <h2>Headcount por mês</h2>
+                            <span class="subtitulo">Faturamento no per&iacute;odo</span>
+                        </div>
+                        <div class="grafico-area" id="graficoAgendamentos"></div>
+                        <div class="grafico-legenda">
+                            <span>Valor em R$</span>
+                        </div>
+                    </article>
+
+                    <article class="painel pagamentos">
+                        <div class="painel-header">
+                            <h2>Pagamentos</h2>
+                            <span class="subtitulo">Distribui&ccedil;&atilde;o por forma</span>
+                        </div>
+                        <div class="pagamentos-grid">
+                            <div class="pagamento-item">
+                                <span>PIX</span>
+                                <strong id="pagPix">R$ 0,00</strong>
+                                <div class="barra"><div class="barra-preenchimento" id="barPix"></div></div>
+                            </div>
+                            <div class="pagamento-item">
+                                <span>Dinheiro</span>
+                                <strong id="pagDinheiro">R$ 0,00</strong>
+                                <div class="barra"><div class="barra-preenchimento" id="barDinheiro"></div></div>
+                            </div>
+                            <div class="pagamento-item">
+                                <span>Cart&atilde;o</span>
+                                <strong id="pagCartao">R$ 0,00</strong>
+                                <div class="barra"><div class="barra-preenchimento" id="barCartao"></div></div>
+                            </div>
+                            <div class="pagamento-item pagamento-item--split">
+                                <span>Cart&atilde;o &agrave; vista</span>
+                                <strong id="pagCartaoAvista">R$ 0,00</strong>
+                            </div>
+                            <div class="pagamento-item pagamento-item--split">
+                                <span>Cart&atilde;o parcelado</span>
+                                <strong id="pagCartaoParcelado">R$ 0,00</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="painel top-servicos">
+                        <div class="painel-header">
+                            <h2>Top servi&ccedil;os</h2>
+                            <span class="subtitulo">Mais realizados</span>
+                        </div>
+                        <div class="lista" id="listaTopServicos"></div>
+                    </article>
+                </section>
+
+                <section class="dashboard-grid dashboard-grid-sec" id="equipe">
+                    <article class="painel profissionais">
+                        <div class="painel-header">
+                            <h2>Colaboradores</h2>
+                            <span class="subtitulo">Equipe ativa</span>
+                        </div>
+                        <div class="lista lista-profissionais" id="listaProfissionais"></div>
+                    </article>
+
+                    <article class="painel comissoes-profissionais">
+                        <div class="painel-header">
+                            <h2>Comiss&otilde;es por profissional</h2>
+                            <span class="subtitulo">No per&iacute;odo</span>
+                        </div>
+                        <div class="lista" id="listaComissoesProfissionais"></div>
+                    </article>
+
+                    <article class="painel servicos" id="operacao">
+                        <div class="painel-header">
+                            <h2>Valores dos servi&ccedil;os</h2>
+                            <span class="subtitulo">Tabela atual</span>
+                        </div>
+                        <div class="lista" id="listaServicos"></div>
+                    </article>
+
+                    <article class="painel agendamentos">
+                        <div class="painel-header">
+                            <h2>&Uacute;ltimos agendamentos</h2>
+                            <span class="subtitulo">Vis&atilde;o r&aacute;pida</span>
+                        </div>
+                        <div class="lista" id="listaAgendamentos"></div>
+                    </article>
+                </section>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-conteudo">
+            <div class="footer-goagendy">
+                <h3>Goagendy</h3>
+                <p>Agendamentos simples, r&aacute;pidos e inteligentes para o seu neg&oacute;cio.</p>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Links r&aacute;pidos</h4>
+                <ul>
+                    <li><a href="{{ url_for('agenda') }}">Agenda</a></li>
+                    <li><a href="{{ url_for('clientes') }}">Clientes</a></li>
+                    {% if permissoes_usuario.servicos %}
+                    <li><a href="{{url_for('servicos')}}">Servi&ccedil;os</a></li>
+                    {% endif %}
+<li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Funcionalidades</h4>
+                <ul>
+                    <li>Agendamento online</li>
+                    <li>Check-out e pagamentos</li>
+                    <li>Controle financeiro</li>
+                    <li>Relat&oacute;rios inteligentes</li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Suporte</h4>
+                <p><a href="#"><i class="fa-brands fa-whatsapp"></i> (75) 99999-9999</a></p>
+                <p><a href="#"><i class="fa-solid fa-envelope"></i> goagendysuporte@gmail.com</a></p>
+                <p>Seg a Sex &bull; 08h &agrave;s 18h</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 Goagendy &bull; Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <div id="page-loader">
+        <div class="logo-loader-wrap">
+            <img class="logo-loader" src="{{ url_for('static', filename='icon/icone.png') }}" alt="Carregando">
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js', v='20260226-dashboard-loader-min-time-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Hor&aacute;rios
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex &bull; 08h &agrave;s 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar a&ccedil;&atilde;o</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

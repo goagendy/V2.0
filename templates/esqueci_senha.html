@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Recuperar senha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20260305-input-zoom-fix-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css', v='20260301-loginfix2') }}">
+</head>
+<body class="login-page" data-no-theme="1" data-no-back="1">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+    <main class="login-shell">
+        <section class="login-wrapper" style="max-width:560px;margin:0 auto;">
+            <div class="login-card">
+                <div class="login-header">
+                    <img src="{{ url_for('static', filename='icon/icone.png') }}" alt="Logo Goagendy">
+                    <h1>Recuperar senha</h1>
+                    <p>Informe seu email para receber o link de redefinicao.</p>
+                </div>
+                <form method="POST" class="auth-form">
+                    <div class="field-block">
+                        <label for="recoveryEmail">Email</label>
+                        <div class="login-row">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input id="recoveryEmail" type="email" name="email" placeholder="seuemail@empresa.com" required autocomplete="email">
+                        </div>
+                    </div>
+                    <button type="submit" id="login-submit">
+                        <span class="btn-text">Enviar link</span>
+                    </button>
+                </form>
+                <p class="login-link">
+                    <a href="{{ url_for('login') }}">Voltar para login</a>
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

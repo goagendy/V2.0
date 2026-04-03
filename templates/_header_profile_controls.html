@@ -1,0 +1,69 @@
+<div class="logout-edit init-gear" data-gear>
+    <button
+        class="gear-btn"
+        data-gear-btn
+        type="button"
+        aria-label="Abrir menu do usuario"
+        aria-haspopup="menu"
+        aria-controls="gearMenuPanel"
+        aria-expanded="false">
+        {% if perfil_foto %}
+        <img class="profile-avatar" src="{{ url_for('static', filename='uploads/usuarios/' + perfil_foto) }}" alt="Perfil">
+        {% else %}
+        <i class="fa-solid fa-circle-user"></i>
+        {% endif %}
+    </button>
+    <div class="gear-menu" id="gearMenuPanel" data-gear-menu aria-hidden="true" role="menu" hidden>
+        <div class="gear-user">
+            {% if perfil_foto %}
+            <img class="gear-user-avatar" src="{{ url_for('static', filename='uploads/usuarios/' + perfil_foto) }}" alt="Perfil">
+            {% endif %}
+            <div class="gear-user-info">
+                <strong>{{ usuario_nome or 'Nome nao informado' }}</strong>
+                <span>{{ usuario_email or 'Email nao informado' }}</span>
+                <span>{{ usuario_numero or 'Telefone nao informado' }}</span>
+                <span>{{ usuario_empresa or 'Empresa nao informada' }}</span>
+            </div>
+        </div>
+        <a class="gear-link" href="{{ url_for('perfil_usuario') }}" role="menuitem">
+            <i class="fa-solid fa-user"></i> Perfil
+        </a>
+        {% if permissoes_usuario.admin %}
+        <a class="gear-link" href="{{ url_for('config_usuarios') }}" role="menuitem">
+            <i class="fa-solid fa-user-shield"></i> Admin
+        </a>
+        {% endif %}
+        {% if permissoes_usuario.configuracoes %}
+        <a class="gear-link" href="{{ url_for('configuracao') }}" role="menuitem">
+            <i class="fa-solid fa-gear"></i> Configuracoes
+        </a>
+        {% endif %}
+        {% if permissoes_usuario.tutorial %}
+        <a class="gear-link" href="{{ url_for('tutorial') }}" role="menuitem">
+            <i class="fa-solid fa-circle-play"></i> Tutorial
+        </a>
+        {% endif %}
+        <a class="gear-link" href="{{ url_for('faq') }}" role="menuitem">
+            <i class="fa-solid fa-life-ring"></i> Ajuda
+        </a>
+        <div class="gear-item">
+            <span>Modo escuro</span>
+            <label class="switch">
+                <input type="checkbox" class="dark-mode-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="gear-item">
+            <span>Modo rosa</span>
+            <label class="switch">
+                <input type="checkbox" class="pink-mode-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}">
+            <button type="submit" class="gear-link" role="menuitem">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+            </button>
+        </form>
+    </div>
+</div>

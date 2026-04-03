@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Notificações</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/config_notificacoes.css', v='20260326-variaveis-wrap-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1">
+
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+    {% set app_header_title_html %}Notificações{% endset %}
+{% include '_app_header.html' %}
+
+<main class="container">
+
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-check-circle"></i> Confirmação de Agendamento</h2>
+                <label class="switch">
+                    <input type="checkbox" id="confConfirmacao">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <p class="descricao">Mensagem enviada após o agendamento ser criado.</p>
+            <textarea id="msgConfirmacao" placeholder="Olá {cliente}, seu agendamento para {servico} em {data} às {hora} está confirmado!"></textarea>
+
+            <div class="variaveis">
+                <span>{cliente}</span> <span>{data}</span> <span>{hora}</span> <span>{servico}</span> <span>{profissional}</span>
+            </div>
+
+            <div class="preview">
+                <strong>Pré-visualização</strong>
+                <div class="preview-box" id="previewConfirmacao"></div>
+            </div>
+            <button class="btn-salvar" onclick="salvarConfirmacao()">Salvar Confirmação</button>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-bell"></i> Lembrete de Consulta</h2>
+                <label class="switch">
+                    <input type="checkbox" id="confLembrete">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <p class="descricao">Mensagem enviada para lembrar o cliente do horário marcado.</p>
+            <textarea id="msgLembrete" placeholder="Olá {cliente}, passando para lembrar do seu horário amanhã às {hora}."></textarea>
+
+            <div class="variaveis">
+                <span>{cliente}</span> <span>{data}</span> <span>{hora}</span> <span>{servico}</span> <span>{profissional}</span>
+            </div>
+
+            <div class="preview">
+                <strong>Pré-visualização</strong>
+                <div class="preview-box" id="previewLembrete"></div>
+            </div>
+            <button class="btn-salvar" onclick="salvarLembrete()">Salvar Lembrete</button>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-rotate"></i> Retorno de Cliente</h2>
+                <label class="switch">
+                    <input type="checkbox" id="confRetorno">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <p class="descricao">Mensagem enviada no dia do retorno programado do cliente.</p>
+            <textarea id="msgRetorno" placeholder="Olá {cliente}, está no período ideal para um novo atendimento."></textarea>
+
+            <div class="variaveis">
+                <span>{cliente}</span> <span>{data}</span> <span>{hora}</span> <span>{servico}</span> <span>{profissional}</span>
+            </div>
+
+            <div class="preview">
+                <strong>Pré-visualização</strong>
+                <div class="preview-box" id="previewRetorno"></div>
+            </div>
+            <button class="btn-salvar" onclick="salvarRetorno()">Salvar Retorno</button>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-cake-candles"></i> Aniversário do Cliente</h2>
+                <label class="switch">
+                    <input type="checkbox" id="confAniversario">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <p class="descricao">Mensagem enviada no dia do aniversário do cliente.</p>
+            <textarea id="msgAniversario" placeholder="Olá {cliente}! Feliz aniversário!"></textarea>
+
+            <div class="variaveis">
+                <span>{cliente}</span> <span>{data}</span>
+            </div>
+
+            <div class="preview">
+                <strong>Pré-visualização</strong>
+                <div class="preview-box" id="previewAniversario"></div>
+            </div>
+            <button class="btn-salvar" onclick="salvarAniversario()">Salvar Aniversário</button>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-user-xmark"></i> Faltantes</h2>
+                <label class="switch">
+                    <input type="checkbox" id="confFaltantes">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <p class="descricao">Mensagem enviada para clientes que faltaram ao agendamento.</p>
+            <textarea id="msgFaltantes" placeholder="Olá {cliente}, sentimos sua falta no horário de {hora}. Deseja remarcar para {data}?"></textarea>
+
+            <div class="variaveis">
+                <span>{cliente}</span> <span>{data}</span> <span>{hora}</span> <span>{servico}</span> <span>{profissional}</span>
+            </div>
+
+            <div class="preview">
+                <strong>Pré-visualização</strong>
+                <div class="preview-box" id="previewFaltantes"></div>
+            </div>
+            <button class="btn-salvar" onclick="salvarFaltantes()">Salvar Faltantes</button>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-globe"></i> Confirmação de Agendamento Online</h2>
+                <label class="switch">
+                    <input type="checkbox" id="confConfirmacaoOnline" {% if ativa_confirmacao_online %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <p class="descricao">Mensagem enviada quando uma solicitação online for confirmada pela agenda.</p>
+            <textarea id="msgConfirmacaoOnline" placeholder="Olá, {cliente}! Recebemos sua solicitação e seu horário já está confirmado.">{{ msg_confirmacao_online or '' }}</textarea>
+
+            <div class="variaveis">
+                <span>{cliente}</span> <span>{data}</span> <span>{hora}</span> <span>{servico}</span> <span>{profissional}</span>
+            </div>
+
+            <div class="preview">
+                <strong>Pré-visualização</strong>
+                <div class="preview-box" id="previewConfirmacaoOnline"></div>
+            </div>
+            <button class="btn-salvar" onclick="salvarConfirmacaoOnline()">Salvar Confirmação Online</button>
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/config_notificacoes.js', v='20260304-confirmacao-online-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+    <div id="support-modal" class="support-modal" aria-hidden="true">
+        <div class="support-modal__backdrop" data-support-close="true"></div>
+        <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+            <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="support-modal__header">
+                <div class="support-modal__icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <h3 id="supportTitle">Suporte Goagendy</h3>
+                    <p>Como prefere falar com a gente?</p>
+                </div>
+            </div>
+
+            <div class="support-modal__actions">
+                <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+                    <i class="fa-solid fa-envelope"></i>
+                    E-mail
+                </a>
+                <a class="support-action" href="#" data-support-hours="true">
+                    <i class="fa-solid fa-clock"></i>
+                    Horários
+                </a>
+            </div>
+
+            <div class="support-modal__hours" id="supportHours">
+                Seg a Sex • 08h às 18h
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+        <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+        <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="confirm-modal__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle">Confirmar ação</h3>
+            <p id="confirmMessage">Tem certeza?</p>
+            <div class="confirm-modal__actions">
+                <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+                <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260302-no-floating-logo-1') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

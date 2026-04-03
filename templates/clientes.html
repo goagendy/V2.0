@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css', v='20260305-clientes-responsive-2') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <title>Goagendy - Clientes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init header-shift-left">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Clientes{% endset %}
+{% include '_app_header.html' %}
+
+<main class="conteudo conteudo-clientes" data-status="{{ status }}">
+        <section class="acoes-clientes">
+            <div class="busca-clientes">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="buscaClientes" type="text" placeholder="Pesquisar cliente por nome ou telefone">
+            </div>
+            <div class="acoes-botoes">
+                <a class="btn-acao" href="{{ url_for('addcliente') }}">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Novo cliente</span>
+                </a>
+                <form action="{{ url_for('importar_clientes_excel') }}" method="POST" enctype="multipart/form-data" id="formImportarClientes" novalidate>
+                    <input
+                        id="inputImportarClientes"
+                        type="file"
+                        name="arquivo_clientes"
+                        accept=".xlsx,.csv"
+                        style="display:none"
+                    >
+                    <label for="inputImportarClientes" class="btn-acao secundario" id="btnImportarClientes">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Importar clientes</span>
+                    </label>
+                </form>
+                <a class="btn-acao" href="{{ url_for('baixar_modelo_importacao_clientes') }}" data-no-transition="1">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Baixar modelo</span>
+                </a>
+                <a class="btn-acao secundario" id="btnAtivos" href="{{ url_for('clientes') }}">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>Ativos</span>
+                </a>
+                <a class="btn-acao terciario" id="btnInativos" href="{{ url_for('clientes', status='inativos') }}">
+                    <i class="fa-solid fa-user-xmark"></i>
+                    <span>Inativos</span>
+                </a>
+            </div>
+            <p class="importacao-hint">
+                Importação via Excel: use arquivo <strong>.xlsx</strong> com cabeçalho <strong>NOME</strong> e <strong>TELEFONE</strong> (ou <strong>NUMERO</strong>).
+            </p>
+        </section>
+
+        <section class="tabela-clientes">
+            {% with mensagens = get_flashed_messages(category_filter=["sucesso"]) %}
+            {% set mensagens_validas = mensagens | map('trim') | select | list %}
+            {% if mensagens_validas %}
+            <div class="alerta-sucesso" id="alertaSucesso">
+                {% for msg in mensagens_validas %}
+                <p>{{ msg }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            {% with mensagens_erro = get_flashed_messages(category_filter=["erro"]) %}
+            {% set mensagens_erro_validas = mensagens_erro | map('trim') | select | list %}
+            {% if mensagens_erro_validas %}
+            <div class="alerta-erro" id="alertaErro">
+                {% for msg in mensagens_erro_validas %}
+                <p>{{ msg }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            <div id="importacaoFeedback"></div>
+            <div id="importProgressCard" class="import-progress-modal" hidden aria-hidden="true">
+                <div class="import-progress-modal__backdrop"></div>
+                <div class="import-progress-modal__panel" role="status" aria-live="polite">
+                    <div class="import-progress-modal__icon">
+                        <span class="import-progress-modal__spinner" id="importProgressSpinner"></span>
+                        <span class="import-progress-modal__check" id="importProgressCheck">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                    </div>
+                    <div class="import-progress-head">
+                        <h3 id="importProgressTitulo">Importando clientes...</h3>
+                        <p id="importProgressSubtitulo">Processando registros</p>
+                    </div>
+                    <div class="import-progress-track" aria-hidden="true">
+                        <div id="importProgressBar" class="import-progress-bar"></div>
+                    </div>
+                    <div id="importProgressPercent" class="import-progress-percent">0%</div>
+                </div>
+            </div>
+
+            <div class="tabela-wrapper" id="clientesTabelaWrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Telefone</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr>
+                            <td>
+                                <a class="cliente-link" href="{{ url_for('cliente_perfil', id=cliente[0]) }}">
+                                    {{ cliente[1] }}
+                                </a>
+                            </td>
+                            <td>{{ cliente[2] }}</td>
+                            <td class="acoes">
+                                {% if status == 'inativos' %}
+                                <form action="{{ url_for('reativar_cliente', id=cliente[0]) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn-icon reativar" title="Reativar">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <a href="{{ url_for('editar_cliente', id=cliente[0]) }}" class="btn-icon" title="Editar">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <form action="{{ url_for('excluir_cliente', id=cliente[0]) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn-icon excluir" title="Inativar"
+                                        onclick="return confirmAction(event, 'Deseja inativar este cliente?')">
+                                        <i class="fa-solid fa-user-xmark"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/clientes.js', v='20260312-clientes-perfil-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal antigo removido (substituído pela página de perfil) -->
+  <!--
+  <div class="cliente-modal" id="clienteModal" aria-hidden="true">
+    <div class="cliente-modal__content" role="dialog" aria-modal="true" aria-labelledby="clienteModalTitulo">
+      <div class="cliente-modal__header">
+        <div>
+          <h3 id="clienteModalTitulo">Resumo do cliente</h3>
+          <p class="cliente-modal__subtitle">Visualize dados, atualize fotos e acompanhe o historico recente.</p>
+        </div>
+        <button type="button" class="cliente-modal__close" id="fecharClienteModal" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="cliente-modal__body">
+        <div class="cliente-modal__foto">
+          <div class="cliente-modal__foto-box">
+            <img id="clienteModalFoto" class="cliente-modal__foto-img" alt="Foto do cliente">
+            <div id="clienteModalFotoFallback" class="cliente-modal__foto-fallback">
+              <i class="fa-solid fa-user"></i>
+            </div>
+          </div>
+          <form id="clienteModalFotoForm" class="cliente-modal__foto-form" method="POST" enctype="multipart/form-data">
+            <label class="cliente-modal__foto-label" for="clienteModalFotoInput">Atualizar foto</label>
+            <input id="clienteModalFotoInput" type="file" name="foto_cliente" accept="image/*">
+            <button type="submit" class="cliente-modal__foto-submit">Salvar foto</button>
+          </form>
+        </div>
+        <div class="cliente-modal__galeria">
+          <div class="cliente-modal__galeria-header">
+            <span>Fotos do cliente (até 5)</span>
+            <span id="clienteModalFotosContador">0/5</span>
+          </div>
+          <div id="clienteModalFotos" class="cliente-modal__galeria-grid"></div>
+          <form id="clienteModalFotosForm" class="cliente-modal__galeria-form" method="POST" enctype="multipart/form-data">
+            <label class="cliente-modal__foto-label" for="clienteModalFotosInput">Adicionar fotos</label>
+            <input id="clienteModalFotosInput" type="file" name="fotos_cliente" accept="image/*" multiple>
+            <button type="submit" class="cliente-modal__foto-submit">Salvar fotos</button>
+          </form>
+        </div>
+        <div class="cliente-modal__dados">
+          <div class="cliente-modal__row">
+            <span class="cliente-modal__label">Nome completo</span>
+            <strong id="clienteModalNome">-</strong>
+          </div>
+          <div class="cliente-modal__row">
+            <span class="cliente-modal__label">Telefone</span>
+            <strong id="clienteModalTelefone">-</strong>
+          </div>
+          <div class="cliente-modal__row">
+            <span class="cliente-modal__label">Data de nascimento</span>
+            <strong id="clienteModalNascimento">-</strong>
+          </div>
+          <div class="cliente-modal__row">
+            <span class="cliente-modal__label">Endereco</span>
+            <strong id="clienteModalEndereco">-</strong>
+          </div>
+          <a id="clienteModalWhatsapp" class="cliente-modal__whatsapp" href="#" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i> Enviar mensagem
+          </a>
+        </div>
+        <div class="cliente-modal__bloco">
+          <button type="button" class="cliente-modal__toggle" id="clienteModalToggle">
+            <span>Últimos agendamentos</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div id="clienteModalAgendamentos" class="cliente-modal__lista is-hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  -->
+
+  <!--
+  <div class="foto-modal" id="fotoModal" aria-hidden="true">
+    <div class="foto-modal__backdrop" data-foto-close="true"></div>
+    <div class="foto-modal__content" role="dialog" aria-modal="true" aria-labelledby="fotoModalTitulo">
+      <div class="foto-modal__header">
+        <h3 id="fotoModalTitulo">Foto do Cliente</h3>
+        <button type="button" class="foto-modal__close" data-foto-close="true" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="foto-modal__body">
+        <img id="fotoModalImg" alt="Foto ampliada">
+        <button type="button" class="foto-modal__nav prev" id="fotoModalPrev" aria-label="Foto anterior">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="foto-modal__nav next" id="fotoModalNext" aria-label="Próxima foto">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+      <div class="foto-modal__actions">
+        <a id="fotoModalDownload" class="foto-modal__download" href="#" download>
+          <i class="fa-solid fa-download"></i> Baixar foto
+        </a>
+      </div>
+    </div>
+  </div>
+  -->
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editar Cliente</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/editar_cliente.css', v='20260323-cliente-form-reset-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+  </head>
+<body class="menu-parity-init header-shift-left">
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+  {% set app_header_title_html %}Clientes{% endset %}
+{% include '_app_header.html' %}
+
+<main>
+        <div class="container">
+            <img src="{{ url_for('static', filename='icon/icone.png') }}" alt="Icone Goagendy">
+            <p class="container-tag">Cadastro de cliente</p>
+            <h2>Editar Cliente</h2>
+            <p class="container-subtitle">Atualize as informações e mantenha o cadastro sempre completo.</p>
+
+            <form class="cliente-form" method="POST" enctype="multipart/form-data">
+                <section class="form-section">
+                    <h3>Dados pessoais</h3>
+                    <p class="section-hint">Edite os dados principais para facilitar busca e atendimento.</p>
+
+                    <label for="nomeCliente">Nome completo <span>*</span></label>
+                    <input id="nomeCliente" type="text" name="nome" value="{{ cliente.nome }}" required>
+
+                    <label for="telefoneCliente">Telefone</label>
+                    <input id="telefoneCliente" type="text" name="telefone" value="{{ cliente.telefone }}">
+
+                    <label for="nascimentoCliente">Data de nascimento</label>
+                    <input id="nascimentoCliente" type="date" name="data_nascimento" value="{{ cliente.data_nascimento or '' }}">
+
+                    <label for="enderecoCliente">Endereço</label>
+                    <input id="enderecoCliente" type="text" name="endereco" value="{{ cliente.endereco or '' }}">
+                </section>
+
+                <section class="form-section">
+                    <h3>Foto de perfil</h3>
+                    <p class="section-hint">Opcional. Atualize a foto para identificar o cliente mais rápido.</p>
+                    <div class="foto-perfil-preview is-visible" id="fotoPerfilPreviewBox" aria-hidden="false">
+                        <img id="fotoPerfilPreview" alt="Pre-visualizacao da foto do cliente" {% if cliente.foto %}src="{{ url_for('static', filename='uploads/clientes/' ~ cliente.foto) }}" class="is-visible"{% endif %}>
+                        <i id="fotoPerfilIcone" class="fa-solid fa-user {% if not cliente.foto %}is-visible{% endif %}"></i>
+                    </div>
+                    <label class="foto-upload" for="fotoClienteInput">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Selecionar nova foto</span>
+                    </label>
+                    <input type="file" id="fotoClienteInput" name="foto_cliente" accept="image/*">
+                </section>
+
+                <div class="form-actions">
+                    <a class="btn-cancelar" href="/clientes">Cancelar</a>
+                    <button type="submit" class="btn-salvar">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Salvar alterações</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/editar_cliente.js', v='20260215') }}"></script>
+    <script src="{{ url_for('static', filename='js/telefone.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

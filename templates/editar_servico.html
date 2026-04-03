@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Editar serviço</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/addservicos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init header-shift-left">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Serviços{% endset %}
+{% include '_app_header.html' %}
+
+<main>
+        <form class="container" method="POST">
+            <img src="{{ url_for('static', filename='icon/icone.png') }}" alt="icone">
+
+            <h2>Editar serviço</h2>
+            <p class="editando-servico">Você está editando: <strong>{{ servico.nome }}</strong></p>
+
+            <h3>Serviço</h3>
+            <input type="text" name="nome" value="{{ servico.nome }}" required>
+
+            <h3>Valor</h3>
+            <input id="valorServico" type="text" name="valor" value="{{ servico.valor }}" required>
+
+            <h3>Tempo de duração (em minutos)</h3>
+            <input
+                id="duracaoServico"
+                type="number"
+                name="duracao"
+                value="{{ servico.duracao }}"
+                min="5"
+                step="5"
+                required
+        >
+        <p id="resultadoTempo"></p>
+
+        <h3>Comissão do serviço</h3>
+        <div class="comissao-servico-row">
+            <select name="comissao_tipo">
+                <option value="" {% if not servico.comissao_tipo %}selected{% endif %}>Sem comissão</option>
+                <option value="PERCENTUAL" {% if servico.comissao_tipo == 'PERCENTUAL' %}selected{% endif %}>Percentual (%)</option>
+                <option value="VALOR" {% if servico.comissao_tipo == 'VALOR' %}selected{% endif %}>Valor (R$)</option>
+            </select>
+            <input type="text" name="comissao_valor" placeholder="Ex: 10 ou 15,50" value="{{ servico.comissao_valor or '' }}">
+        </div>
+
+        <h3>Categoria</h3>
+            <select name="categoria_id" id="categoriaServico">
+                <option value="">Sem categoria</option>
+                {% for categoria in categorias %}
+                <option value="{{ categoria.id }}" {% if servico.categoria_id == categoria.id %}selected{% endif %}>
+                    {{ categoria.nome }}
+                </option>
+                {% endfor %}
+            </select>
+            <a class="link-categoria" href="{{ url_for('servicos_categorias') }}">
+                Gerenciar categorias
+            </a>
+
+            <button type="submit" class="btn-salvar-servicos">Salvar alterações</button>
+        </form>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/addservicos.js', v='20260302-addservicos-fix1') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

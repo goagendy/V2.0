@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Suporte Operacional</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_support_center.css', v='20260403-admin-support-center-26') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260327-global-header-6') }}">
+</head>
+<body
+    class="menu-parity-init support-center-page admin-header-parity"
+    data-support-operator-name="{{ (support_operator.display_name if support_operator else (usuario_nome or 'Operador')) | e }}"
+    data-support-operator-email="{{ (support_operator.email if support_operator else (usuario_email or '')) | e }}"
+    data-support-operator-role="{{ (support_operator.role_label if support_operator else 'Operador') | e }}">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Suporte Operacional{% endset %}
+    {% include '_app_header.html' %}
+
+    <main class="admin-support-page">
+        <section class="support-command-shell">
+            <div class="support-command-shell__overview">
+                <div class="support-command-shell__copy">
+                    <span class="support-command-shell__eyebrow">Central de Atendimento</span>
+                    <h2>Service desk focado em fila, conversa ativa e contexto da conta.</h2>
+                    <p>Organize chamados por prioridade, mantenha a conversa no centro da opera&ccedil;&atilde;o e execute a&ccedil;&otilde;es administrativas sem perder o hist&oacute;rico do cliente.</p>
+                </div>
+                <div class="support-command-shell__signals">
+                    <article class="support-signal-card support-signal-card--operator">
+                        <span>Operador</span>
+                        <strong id="supportOperatorName">{{ support_operator.display_name if support_operator else (usuario_nome or 'Operador') }}</strong>
+                        <small id="supportOperatorMeta">
+                            {{ support_operator.role_label if support_operator else 'Operador' }}
+                            {% if support_operator and support_operator.email %} - {{ support_operator.email }}{% endif %}
+                        </small>
+                    </article>
+                    <article class="support-signal-card">
+                        <span>Minha fila</span>
+                        <strong id="supportMyQueueCount">0</strong>
+                        <small id="supportMyQueueMeta">Tickets sob minha responsabilidade</small>
+                    </article>
+                    <article class="support-signal-card support-signal-card--accent">
+                        <span>SLA em risco</span>
+                        <strong id="supportRiskCount">0</strong>
+                        <small id="supportRiskMeta">Tickets exigindo resposta imediata</small>
+                    </article>
+                </div>
+            </div>
+
+            <div class="support-command-shell__links">
+                {% if permissoes_usuario.controle and pode_ver_controle_admin %}
+                <a class="admin-support-btn admin-support-btn--ghost" href="{{ url_for('admin_controle') }}">
+                    <i class="fa-solid fa-grid-2"></i> Hub Admin
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.modulo_dashboard_executivo %}
+                <a class="admin-support-btn admin-support-btn--ghost" href="{{ url_for('admin_controle_dashboard') }}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Executivo
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.admin %}
+                <a class="admin-support-btn admin-support-btn--ghost" href="{{ url_for('config_usuarios') }}">
+                    <i class="fa-solid fa-users-gear"></i> Usu&aacute;rios
+                </a>
+                {% endif %}
+                <form method="post" action="{{ url_for('admin_logout') }}">
+                    <button type="submit" class="admin-support-btn admin-support-btn--danger">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sair do ADM
+                    </button>
+                </form>
+            </div>
+
+            <div class="support-control-bar">
+                <label class="support-control-bar__search" for="supportCenterSearch">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="supportCenterSearch" placeholder="Buscar tickets, empresas, email ou &uacute;ltima mensagem">
+                </label>
+
+                <div class="support-control-bar__filters">
+                    <select id="supportCenterStatusFilter" aria-label="Filtrar por status">
+                        <option value="todos">Todos os status</option>
+                        <option value="aberto" selected>Abertos</option>
+                        <option value="pendente">Pendentes</option>
+                        <option value="aguardando_cliente">Aguardando cliente</option>
+                        <option value="resolvido">Resolvidos</option>
+                    </select>
+                    <select id="supportCenterPriorityFilter" aria-label="Filtrar por prioridade">
+                        <option value="todas">Todas as prioridades</option>
+                        <option value="critica">Cr&iacute;tica</option>
+                        <option value="alta">Alta</option>
+                        <option value="normal">Normal</option>
+                        <option value="baixa">Baixa</option>
+                    </select>
+                    <select id="supportCenterChannelFilter" aria-label="Filtrar por canal">
+                        <option value="todos">Todos os canais</option>
+                        <option value="chat">Chat</option>
+                        <option value="interno">Interno</option>
+                    </select>
+                    <select id="supportCenterSortFilter" aria-label="Ordenar tickets">
+                        <option value="smart">Fila inteligente</option>
+                        <option value="recent">Mais recentes</option>
+                        <option value="oldest">Mais antigos</option>
+                        <option value="company">Empresa A-Z</option>
+                    </select>
+                </div>
+
+                <div class="support-control-bar__actions">
+                    <button id="btnSupportCenterRefresh" type="button" class="admin-support-btn">
+                        <i class="fa-solid fa-rotate"></i> Atualizar
+                    </button>
+                    <button id="btnSupportNewTicket" type="button" class="admin-support-btn admin-support-btn--ghost">
+                        <i class="fa-solid fa-plus"></i> Novo Ticket
+                    </button>
+                </div>
+
+                <div class="support-control-bar__quick-filters" aria-label="Filtros r&aacute;pidos da fila">
+                    <button type="button" class="support-quick-filter is-active" data-support-queue-mode="pending">Tickets pendentes</button>
+                    <button type="button" class="support-quick-filter" data-support-queue-mode="mine">Meus tickets</button>
+                    <button type="button" class="support-quick-filter" data-support-queue-mode="unassigned">Sem respons&aacute;vel</button>
+                    <button type="button" class="support-quick-filter" data-support-queue-mode="resolved">Ticket finalizado</button>
+                    <button type="button" class="support-quick-filter" data-support-queue-mode="risk">SLA em risco</button>
+                    <button type="button" class="support-quick-filter" data-support-queue-mode="all">Todos</button>
+                </div>
+
+                <div id="supportQueueState" class="support-control-bar__state">Carregando fila de atendimento...</div>
+            </div>
+        </section>
+
+        <nav class="support-mobile-stage" aria-label="Navega&ccedil;&atilde;o da central">
+            <button type="button" class="support-mobile-stage__btn is-active" data-support-mobile-stage="queue">Fila</button>
+            <button type="button" class="support-mobile-stage__btn" data-support-mobile-stage="thread">Conversa</button>
+            <button type="button" class="support-mobile-stage__btn" data-support-mobile-stage="context">Perfil</button>
+        </nav>
+
+        <section class="support-workspace">
+            <aside class="support-panel support-panel--queue" data-support-pane="queue">
+                <div class="support-panel__head">
+                    <div>
+                        <span class="support-panel__eyebrow">Fila de Tickets</span>
+                        <h3>Tickets priorizados</h3>
+                        <p>Lista operacional com SLA, dono, prioridade e &uacute;ltima intera&ccedil;&atilde;o.</p>
+                    </div>
+                    <span id="supportQueuePanelCount" class="support-panel__chip">0 tickets</span>
+                </div>
+                <div id="supportConversationList" class="support-queue__list"></div>
+            </aside>
+
+            <section class="support-panel support-panel--thread" data-support-pane="thread">
+                <div class="support-panel__head support-thread__head">
+                    <div id="supportThreadHead" class="support-thread__summary">
+                        <div>
+                            <span class="support-panel__eyebrow">Conversa Ativa</span>
+                            <h3>Selecione um ticket</h3>
+                            <p>A fila ser&aacute; carregada ao lado para voc&ecirc; abrir o hist&oacute;rico completo.</p>
+                        </div>
+                    </div>
+                    <div class="support-thread__actions">
+                        <button type="button" class="support-action-btn" data-support-action="takeover" data-support-requires-ticket="1" disabled>Assumir</button>
+                        <button type="button" class="support-action-btn support-action-btn--ghost" data-support-action="copy-summary" data-support-requires-ticket="1" disabled>Copiar resumo</button>
+                        <button type="button" class="support-action-btn support-action-btn--ghost" data-support-action="transfer" data-support-requires-ticket="1" disabled>Transferir</button>
+                        <button type="button" class="support-action-btn support-action-btn--ghost" data-support-action="toggle-automation" data-support-requires-ticket="1" disabled>Pausar</button>
+                        <button type="button" class="support-action-btn support-action-btn--ghost" data-support-action="resolve" data-support-requires-ticket="1" disabled>Encerrar</button>
+                        <button type="button" class="support-action-btn support-action-btn--accent" data-support-action="escalate" data-support-requires-ticket="1" disabled>Escalar</button>
+                    </div>
+                </div>
+
+                <div id="supportMessages" class="support-thread__messages">
+                    <div class="support-thread__empty">
+                        <i class="fa-solid fa-comments"></i>
+                        <strong>Nenhuma conversa selecionada</strong>
+                        <p>Escolha um ticket da fila para abrir o hist&oacute;rico completo e responder.</p>
+                    </div>
+                </div>
+
+                <div class="support-thread__composer-panel">
+                    <div id="supportTypingState" class="support-thread__typing" hidden>
+                        <span class="support-thread__typing-dot"></span>
+                        <span class="support-thread__typing-dot"></span>
+                        <span class="support-thread__typing-dot"></span>
+                        <strong>Rascunho em andamento</strong>
+                    </div>
+
+                    <div class="support-quick-replies">
+                        <div class="support-quick-replies__head">
+                            <span>Respostas r&aacute;pidas</span>
+                            <label class="support-template-picker" for="supportReplyTemplate">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <select id="supportReplyTemplate">
+                                    <option value="">Templates</option>
+                                    <option value="primeiro_contato">Primeiro atendimento</option>
+                                    <option value="em_analise">Em an&aacute;lise</option>
+                                    <option value="solicitar_evidencia">Solicitar evid&ecirc;ncias</option>
+                                    <option value="follow_up">Follow-up</option>
+                                    <option value="ajuste_aplicado">Ajuste aplicado</option>
+                                    <option value="encerramento">Encerramento</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="supportQuickReplies" class="support-quick-replies__list"></div>
+                    </div>
+
+                    <form id="supportReplyForm" class="support-reply-form">
+                        <div class="support-reply-form__composer">
+                            <textarea id="supportReplyInput" rows="5" placeholder="Digite a resposta do suporte aqui..." disabled></textarea>
+                        </div>
+                        <div class="support-reply-form__tools">
+                            <label class="support-file-picker" for="supportReplyAttachment">
+                                <i class="fa-solid fa-paperclip"></i>
+                                <span id="supportReplyAttachmentLabel">Anexar arquivo</span>
+                                <input type="file" id="supportReplyAttachment" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx">
+                            </label>
+
+                            <div class="support-inline-selects">
+                                <label>
+                                    <span>Status</span>
+                                    <select id="supportReplyStatus" data-support-requires-ticket="1" disabled>
+                                        <option value="aguardando_cliente">Aguardando cliente</option>
+                                        <option value="pendente">Pendente</option>
+                                        <option value="aberto">Aberto</option>
+                                        <option value="resolvido">Resolvido</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    <span>Prioridade</span>
+                                    <select id="supportReplyPriority" data-support-requires-ticket="1" disabled>
+                                        <option value="normal">Normal</option>
+                                        <option value="alta">Alta</option>
+                                        <option value="critica">Cr&iacute;tica</option>
+                                        <option value="baixa">Baixa</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <label class="support-toggle" for="supportReplyTakeOver">
+                                <input type="checkbox" id="supportReplyTakeOver" data-support-requires-ticket="1" disabled>
+                                <span>Assumir atendimento ao responder</span>
+                            </label>
+                        </div>
+
+                        <div class="support-reply-form__hint">
+                            <span id="supportDraftState">Sem rascunho salvo</span>
+                            <span>Enter envia | Shift+Enter resolve | /igor /thayllon /michael preenchem a mensagem</span>
+                        </div>
+
+                        <div class="support-reply-form__actions">
+                            <button type="submit" id="btnSupportReplySend" class="admin-support-btn" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-paper-plane"></i> Enviar
+                            </button>
+                            <button type="button" id="btnSupportSendResolve" class="admin-support-btn admin-support-btn--ghost" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-circle-check"></i> Enviar e resolver
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <div id="supportOperatorModal" class="cliente-modal support-operator-modal" aria-hidden="true">
+                <div class="cliente-modal__backdrop" data-support-operator-close="true"></div>
+                <div class="cliente-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportOperatorModalTitle">
+                    <button type="button" class="cliente-modal__close" data-support-operator-close="true" aria-label="Fechar modal">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div class="cliente-modal__header">
+                        <h3 id="supportOperatorModalTitle">Quem vai assumir este atendimento?</h3>
+                    </div>
+                    <div class="cliente-modal__body support-operator-modal__body">
+                        <p class="support-operator-modal__copy">Selecione o respons&aacute;vel que vai responder o cliente. O nome escolhido ser&aacute; exibido no chat como atendimento humano.</p>
+                        <div class="support-operator-modal__options">
+                            <button type="button" class="support-operator-modal__option" data-support-operator-option="IGOR">IGOR</button>
+                            <button type="button" class="support-operator-modal__option" data-support-operator-option="THAYLLON">THAYLLON</button>
+                            <button type="button" class="support-operator-modal__option" data-support-operator-option="MICHAEL">MICHAEL</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="support-panel support-panel--context" data-support-pane="context">
+                <div class="support-panel__head">
+                    <div>
+                        <span class="support-panel__eyebrow">Perfil do Cliente</span>
+                        <h3>Conta em foco</h3>
+                        <p>Cadastro, hist&oacute;rico e automa&ccedil;&atilde;o em um painel operacional.</p>
+                    </div>
+                    <span class="support-panel__chip">Contexto</span>
+                </div>
+
+                <div class="support-context__body">
+                    <div id="supportClientInfo" class="support-client__info">
+                        <div class="support-client__empty">
+                            <i class="fa-solid fa-building"></i>
+                            <p>Selecione uma conversa para carregar dados da conta.</p>
+                        </div>
+                    </div>
+
+                    <div class="support-actions-card">
+                        <div class="support-actions-card__head">
+                            <h4>Controle do Ticket</h4>
+                            <p>Ownership, escalonamento e fluxo operacional em um &uacute;nico bloco.</p>
+                        </div>
+                        <div class="support-actions-card__grid support-actions-card__grid--ticket">
+                            <button type="button" class="admin-support-btn admin-support-btn--ghost" data-support-action="takeover" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-hand"></i> Assumir atendimento
+                            </button>
+                            <button type="button" class="admin-support-btn admin-support-btn--ghost" data-support-action="transfer" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-share-nodes"></i> Transferir
+                            </button>
+                            <button type="button" class="admin-support-btn admin-support-btn--ghost" data-support-action="escalate" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-arrow-up-right-dots"></i> Escalar n&iacute;vel
+                            </button>
+                            <button type="button" class="admin-support-btn admin-support-btn--ghost" data-support-action="toggle-automation" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-robot"></i> Pausar automa&ccedil;&atilde;o
+                            </button>
+                            <button type="button" class="admin-support-btn admin-support-btn--ghost" data-support-action="resolve" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-circle-check"></i> Encerrar ticket
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="support-actions-card">
+                        <div class="support-actions-card__head">
+                            <h4>A&ccedil;&otilde;es Administrativas</h4>
+                            <p>Interven&ccedil;&otilde;es cr&iacute;ticas da conta sem sair da central.</p>
+                        </div>
+                        <div class="support-actions-card__grid support-actions-card__grid--account">
+                            <label class="support-account-plan">
+                                <span>Plano manual</span>
+                                <select id="supportAccountPlan" data-support-requires-ticket="1" disabled>
+                                    <option value="basico">B&aacute;sico</option>
+                                    <option value="medio">Padr&atilde;o</option>
+                                    <option value="premium">Premium</option>
+                                </select>
+                            </label>
+                            <button type="button" id="btnSupportActivatePlan" class="admin-support-btn" data-support-action="activate-plan" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-bolt"></i> Ativar plano
+                            </button>
+                            <button type="button" id="btnSupportUnlockLogin" class="admin-support-btn admin-support-btn--ghost" data-support-action="unlock-login" data-support-requires-ticket="1" disabled>
+                                <i class="fa-solid fa-unlock-keyhole"></i> Desbloquear login
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="support-kpis" id="supportKpis">
+            <button type="button" class="support-kpi-card" data-kpi-filter="aberto">
+                <span class="support-kpi-card__icon is-open"><i class="fa-solid fa-folder-open"></i></span>
+                <div class="support-kpi-card__copy">
+                    <span>Tickets abertos</span>
+                    <strong id="kpiSupportOpen">0</strong>
+                    <small>Fila ativa agora</small>
+                </div>
+                <em>Filtrar</em>
+            </button>
+            <button type="button" class="support-kpi-card" data-kpi-filter="pendente">
+                <span class="support-kpi-card__icon is-pending"><i class="fa-solid fa-hourglass-half"></i></span>
+                <div class="support-kpi-card__copy">
+                    <span>Pendentes</span>
+                    <strong id="kpiSupportPending">0</strong>
+                    <small>Handoff ou an&aacute;lise interna</small>
+                </div>
+                <em>Filtrar</em>
+            </button>
+            <button type="button" class="support-kpi-card" data-kpi-filter="aguardando_cliente">
+                <span class="support-kpi-card__icon is-waiting"><i class="fa-solid fa-user-clock"></i></span>
+                <div class="support-kpi-card__copy">
+                    <span>Aguardando cliente</span>
+                    <strong id="kpiSupportWaiting">0</strong>
+                    <small>Em follow-up externo</small>
+                </div>
+                <em>Filtrar</em>
+            </button>
+            <button type="button" class="support-kpi-card" data-kpi-filter="resolvido">
+                <span class="support-kpi-card__icon is-resolved"><i class="fa-solid fa-circle-check"></i></span>
+                <div class="support-kpi-card__copy">
+                    <span>Resolvidos hoje</span>
+                    <strong id="kpiSupportResolved">0</strong>
+                    <small>Entregas conclu&iacute;das</small>
+                </div>
+                <em>Filtrar</em>
+            </button>
+            <article class="support-kpi-card support-kpi-card--insight">
+                <span class="support-kpi-card__icon is-response"><i class="fa-solid fa-stopwatch"></i></span>
+                <div class="support-kpi-card__copy">
+                    <span>Tempo m&eacute;dio de resposta</span>
+                    <strong id="kpiSupportResponse">0m</strong>
+                    <small>Janela operacional</small>
+                </div>
+                <em>Monitoramento</em>
+            </article>
+            <article class="support-kpi-card support-kpi-card--insight">
+                <span class="support-kpi-card__icon is-sla"><i class="fa-solid fa-shield-heart"></i></span>
+                <div class="support-kpi-card__copy">
+                    <span>SLA em dia</span>
+                    <strong id="kpiSupportSla">0%</strong>
+                    <small>Primeira resposta em at&eacute; 15 min</small>
+                </div>
+                <em>Monitoramento</em>
+            </article>
+        </section>
+    </main>
+
+    <div id="supportPasswordResetModal" class="support-password-modal" aria-hidden="true">
+        <div class="support-password-modal__backdrop" data-support-password-close="true"></div>
+        <div class="support-password-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="supportPasswordResetTitle">
+            <button type="button" class="support-password-modal__close" data-support-password-close="true" aria-label="Fechar modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <section class="support-password-modal__step" data-support-password-step="confirm">
+                <span class="support-password-modal__eyebrow">Acesso da conta</span>
+                <h3 id="supportPasswordResetTitle">Redefinir senha</h3>
+                <p class="support-password-modal__copy">Gere uma senha tempor&aacute;ria para o cliente e obrigue a troca no pr&oacute;ximo login.</p>
+
+                <div class="support-password-modal__alert">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>A senha atual ser&aacute; invalidada imediatamente.</span>
+                </div>
+
+                <div class="support-password-modal__target">
+                    <strong id="supportPasswordResetTargetName">Conta</strong>
+                    <span id="supportPasswordResetTargetEmail">cliente@goagendy.com</span>
+                </div>
+
+                <label class="support-password-modal__toggle" for="supportPasswordResetAutoSend">
+                    <input id="supportPasswordResetAutoSend" type="checkbox" checked>
+                    <span>Enviar automaticamente no chat</span>
+                    <small>O sistema j&aacute; envia a senha tempor&aacute;ria com a instru&ccedil;&atilde;o pronta para o cliente.</small>
+                </label>
+
+                <div class="support-password-modal__actions">
+                    <button type="button" class="confirm-btn cancel" data-support-password-close="true">Cancelar</button>
+                    <button type="button" id="btnSupportPasswordResetSubmit" class="confirm-btn ok">Gerar senha tempor&aacute;ria</button>
+                </div>
+            </section>
+
+            <section class="support-password-modal__step" data-support-password-step="result" hidden>
+                <span class="support-password-modal__eyebrow">Senha tempor&aacute;ria criada</span>
+                <h3>Compartilhe o novo acesso</h3>
+                <p class="support-password-modal__copy">O cliente vai precisar criar uma nova senha antes de voltar a usar o sistema.</p>
+
+                <div class="support-password-modal__password-box">
+                    <strong id="supportPasswordResetValue">••••••••</strong>
+                    <button type="button" id="btnSupportPasswordResetCopy" class="admin-support-btn admin-support-btn--ghost">
+                        <i class="fa-solid fa-copy"></i> Copiar
+                    </button>
+                </div>
+
+                <div id="supportPasswordResetStatus" class="support-password-modal__status">
+                    Senha pronta para envio.
+                </div>
+
+                <div class="support-password-modal__actions">
+                    <button type="button" id="btnSupportPasswordResetSecondary" class="admin-support-btn admin-support-btn--ghost">Copiar mensagem</button>
+                    <button type="button" id="btnSupportPasswordResetDone" class="confirm-btn ok">Fechar</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+        <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+        <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="confirm-modal__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle">Confirmar a&ccedil;&atilde;o</h3>
+            <p id="confirmMessage">Tem certeza?</p>
+            <div class="confirm-modal__actions">
+                <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+                <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin_support_center.js', v='20260403-admin-support-center-18') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+</body>
+</html>

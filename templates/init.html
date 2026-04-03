@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css', v='20260324-solicitacoes-5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260401-global-header-align-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body.pink .cards-init .card {
+            transition: transform 1.24s cubic-bezier(.19,1,.22,1), box-shadow 1.24s cubic-bezier(.19,1,.22,1), background 0.96s ease, border-color 0.96s ease !important;
+        }
+
+        body.pink .cards-init .card::before {
+            content: "" !important;
+            position: absolute !important;
+            inset: -24% auto -24% -34% !important;
+            width: 44% !important;
+            background: linear-gradient(118deg, transparent 0%, rgba(255, 255, 255, 0.02) 20%, rgba(255, 255, 255, 0.16) 48%, rgba(255, 255, 255, 0.05) 70%, transparent 100%) !important;
+            transform: translateX(-165%) rotate(9deg) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 1.05s ease !important;
+            z-index: 0 !important;
+        }
+
+        body.pink .cards-init .card::after {
+            background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 20%), rgba(226, 149, 184, 0.12), rgba(247, 225, 236, 0.05) 26%, transparent 52%) !important;
+            transition: opacity 1.08s ease, transform 1.24s cubic-bezier(.19,1,.22,1) !important;
+        }
+
+        body.pink .cards-init .card:hover {
+            transform: translateY(-0.15px) scale(1.0015) !important;
+            box-shadow: 0 12px 24px rgba(205, 138, 171, 0.16), 0 0 0 1px rgba(255, 245, 250, 0.42) inset !important;
+        }
+
+        body.pink .cards-init .card:hover::before {
+            opacity: 1 !important;
+            animation: initCardSheenInline 2800ms cubic-bezier(.19,1,.22,1) both !important;
+        }
+
+        body.pink .cards-init .card:hover::after {
+            opacity: 0.78 !important;
+            transform: scale(1.01) !important;
+        }
+
+        body.pink .cards-init .card i {
+            transition: transform 1.08s cubic-bezier(.19,1,.22,1), color 0.82s ease, filter 1.08s ease !important;
+        }
+
+        body.pink .cards-init .card:hover i {
+            transform: translateY(-0.1px) scale(1.012) !important;
+            filter: drop-shadow(0 4px 10px rgba(217, 120, 162, 0.10)) !important;
+        }
+
+        @keyframes initCardSheenInline {
+            0% {
+                opacity: 0;
+                transform: translateX(-165%) rotate(9deg);
+            }
+            26% {
+                opacity: 0.16;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(225%) rotate(9deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body[data-no-back="1"] .agendamento-popover {
+                left: 12px !important;
+                right: 12px !important;
+                width: min(320px, calc(100vw - 24px)) !important;
+                bottom: 76px !important;
+                padding: 10px !important;
+                border-radius: 14px !important;
+                max-height: calc(100vh - 110px) !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover-header {
+                margin-bottom: 8px !important;
+                gap: 8px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover-header strong {
+                font-size: 13px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover-sub {
+                font-size: 11px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover input {
+                padding: 8px 10px !important;
+                margin-bottom: 8px !important;
+                font-size: 16px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover-label {
+                margin: 4px 0 !important;
+                font-size: 11px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover-actions {
+                gap: 6px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-popover-actions button,
+            body[data-no-back="1"] .agendamento-popover-actions .agendamento-online-open {
+                padding: 8px !important;
+                font-size: 12px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-qr {
+                margin: 6px 0 10px !important;
+                padding: 8px !important;
+                gap: 4px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-qr img {
+                width: 92px !important;
+                height: 92px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-qr-download {
+                padding: 6px 8px !important;
+                font-size: 11px !important;
+            }
+
+            body[data-no-back="1"] .agendamento-qr small {
+                font-size: 10px !important;
+            }
+        }
+    </style>
+    <title>Goagendy - Início</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+</head>
+
+<body data-init-loader="{{ '1' if show_init_loader else '0' }}" data-no-back="1" data-show-onboarding="{{ '1' if show_onboarding_tutorial else '0' }}">
+    {% set ns = namespace(confirmados=0, em_atendimento=0, finalizados=0, faltaram=0) %}
+    {% if compromissos %}
+        {% for compromisso in compromissos %}
+            {% if (compromisso.status or '')|lower == 'confirmado' %}
+                {% set ns.confirmados = ns.confirmados + 1 %}
+            {% elif (compromisso.status or '')|lower in ['em atendimento', 'atendimento', 'andamento'] %}
+                {% set ns.em_atendimento = ns.em_atendimento + 1 %}
+            {% elif (compromisso.status or '')|lower in ['atendido', 'atendidos', 'concluido', 'concluido', 'finalizado', 'finalizados'] %}
+                {% set ns.finalizados = ns.finalizados + 1 %}
+            {% elif (compromisso.status or '')|lower in ['faltou', 'falta', 'nao compareceu', 'nao compareceu', 'no show', 'no-show'] %}
+                {% set ns.faltaram = ns.faltaram + 1 %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title = 'Bem-vindo, ' ~ (session.get('empresa') or '') ~ '!' %}
+{% set app_header_title_link = none %}
+{% include '_app_header.html' %}
+
+<main class="conteudo">
+        <section class="quick-actions">
+            <div class="quick-actions-header">
+                <h2>A&ccedil;&otilde;es r&aacute;pidas</h2>
+                <p>Comece por aqui para usar o sistema imediatamente.</p>
+            </div>
+            <div class="quick-actions-grid">
+                {% if permissoes_usuario.agenda %}
+                <a class="quick-action-btn destaque" href="{{ url_for('agenda') }}">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>Novo Agendamento</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.clientes %}
+                <a class="quick-action-btn" href="{{ url_for('addcliente') }}">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Novo Cliente</span>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.servicos %}
+                <a class="quick-action-btn" href="{{ url_for('servicos_novo') }}">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Cadastrar Servi&ccedil;o</span>
+                </a>
+                {% else %}
+                <a class="quick-action-btn is-disabled" href="{{ url_for('servicos') }}" aria-disabled="true">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Cadastrar Servi&ccedil;o</span>
+                    <small>Plano atual sem acesso</small>
+                </a>
+                {% endif %}
+                {% if permissoes_usuario.agenda %}
+                <a class="quick-action-btn" href="{{ url_for('agenda') }}">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Abrir Agenda</span>
+                </a>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="indicadores-dia">
+            <div class="quick-actions-header">
+                <h2>Indicadores do dia</h2>
+                <p>Vis&atilde;o r&aacute;pida dos principais n&uacute;meros de hoje.</p>
+            </div>
+            <div class="indicadores-grid">
+                <article class="indicador-card total">
+                    <div class="indicador-topo"><i class="fa-solid fa-calendar-check"></i><span>Agendamentos hoje</span></div>
+                    <strong>{{ compromissos|length if compromissos else 0 }}</strong>
+                </article>
+                <article class="indicador-card confirmado">
+                    <div class="indicador-topo"><i class="fa-solid fa-circle-check"></i><span>Confirmados</span></div>
+                    <strong>{{ ns.confirmados }}</strong>
+                </article>
+                <article class="indicador-card andamento">
+                    <div class="indicador-topo"><i class="fa-solid fa-user-clock"></i><span>Em atendimento</span></div>
+                    <strong>{{ ns.em_atendimento }}</strong>
+                </article>
+                <article class="indicador-card finalizado">
+                    <div class="indicador-topo"><i class="fa-solid fa-flag-checkered"></i><span>Finalizados</span></div>
+                    <strong>{{ ns.finalizados }}</strong>
+                </article>
+                <article class="indicador-card faltou">
+                    <div class="indicador-topo"><i class="fa-solid fa-user-xmark"></i><span>Faltaram</span></div>
+                    <strong>{{ ns.faltaram }}</strong>
+                </article>
+                <article class="indicador-card aniversario">
+                    <div class="indicador-topo"><i class="fa-solid fa-cake-candles"></i><span>Aniversariantes</span></div>
+                    <strong>{{ aniversariantes|length if aniversariantes else 0 }}</strong>
+                </article>
+            </div>
+        </section>
+        <div class="dashboard-container">
+            
+            <section class="secao-compromissos">
+                <article class="card-compromissos">
+                    <div class="card-header">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <h2>Compromissos do Dia</h2>
+                    </div>
+                    
+                    <div class="lista-compromissos">
+                        {% if compromissos %}
+                            {% for compromisso in compromissos %}
+                            {% set status_raw = (compromisso.status or '')|trim %}
+                            {% set status_norm = status_raw|lower %}
+                            {% if status_norm in ['pendente', 'em espera', 'espera'] %}
+                                {% set status_label = 'Em espera' %}
+                                {% set status_class = 'em-espera' %}
+                            {% elif status_norm in ['atendido', 'atendidos', 'concluido', 'concluído'] %}
+                                {% set status_label = 'Atendido' %}
+                                {% set status_class = 'atendido' %}
+                            {% elif status_norm in ['confirmado', 'confirmada'] %}
+                                {% set status_label = 'Confirmado' %}
+                                {% set status_class = 'confirmado' %}
+                            {% elif status_norm in ['cancelado', 'cancelada'] %}
+                                {% set status_label = 'Cancelado' %}
+                                {% set status_class = 'cancelado' %}
+                            {% else %}
+                                {% set status_label = status_raw if status_raw else 'Sem status' %}
+                                {% set status_class = 'pendente' %}
+                            {% endif %}
+                            {% set status_cfg = status_cores.get(status_raw|lower|trim) if status_cores is defined else None %}
+                            <div class="item-compromisso">
+                                <span class="hora">{{ compromisso.hora_inicio }}</span>
+                                <div class="dados-cliente">
+                                    <button
+                                        type="button"
+                                        class="cliente-link"
+                                        data-cliente-nome="{{ compromisso.cliente_nome or '' }}"
+                                        data-cliente-numero="{{ compromisso.cliente_numero or '' }}"
+                                        data-servico="{{ compromisso.servico_nome or '' }}"
+                                        data-profissional="{{ compromisso.profissional_nome or '' }}"
+                                        data-status="{{ status_label }}"
+                                        data-hora="{{ compromisso.hora_inicio or '' }}"
+                                    >
+                                        {{ compromisso.cliente_nome }}
+                                    </button>
+                                    <span>{{ compromisso.servico_nome }}</span>
+                                </div>
+                                <span
+                                    class="status-badge status-{{ status_class }}"
+                                    {% if status_cfg %}style="background: {{ status_cfg.bg }}; color: {{ status_cfg.fg }}; border-color: {{ status_cfg.bg }};"{% endif %}
+                                >{{ status_label }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="sem-compromissos">
+                                <p>Nenhum agendamento para hoje.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+
+                <article class="card-solicitacoes">
+                    <div class="card-header">
+                        <i class="fa-solid fa-calendar-plus"></i>
+                        <h2>Pedidos de Agendamento Online</h2>
+                        <span class="solicitacao-badge" id="solicitacoesBadge" style="display:none">0</span>
+                    </div>
+                    <div class="lista-solicitacoes" id="solicitacoesLista">
+                        <div class="sem-compromissos">
+                            <p>Nenhum pedido pendente.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card-aniversariantes">
+                    <div class="card-header">
+                        <i class="fa-solid fa-cake-candles"></i>
+                        <h2>Aniversariantes do Dia</h2>
+                    </div>
+
+                    <div class="lista-aniversarios">
+                        {% if aniversariantes %}
+                            {% for cliente in aniversariantes %}
+                            <div class="item-aniversario">
+                                <div class="aniv-info">
+                                    <strong>{{ cliente.nome }}</strong>
+                                    <span>{{ cliente.telefone }}</span>
+                                </div>
+                                <div class="aniv-acoes">
+                                    <span class="aniv-data">{{ cliente.data_nascimento }}</span>
+                                    <button
+                                        type="button"
+                                        class="btn-aniversario"
+                                        data-nome="{{ cliente.nome }}"
+                                        data-telefone="{{ cliente.telefone }}"
+                                        data-data="{{ cliente.data_nascimento }}"
+                                        aria-label="Enviar WhatsApp"
+                                        title="Enviar WhatsApp"
+                                    >
+                                        <i class="fa-brands fa-whatsapp"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="sem-compromissos">
+                                <p>Nenhum aniversariante hoje.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+
+                <article class="card-aniversariantes card-retornos">
+                    <div class="card-header">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <h2>Alertas de Retorno (CRM)</h2>
+                    </div>
+
+                    <div class="lista-aniversarios lista-retornos">
+                        {% if retornos_pendentes %}
+                            {% for alerta in retornos_pendentes %}
+                            <div class="item-aniversario item-retorno">
+                                <div class="retorno-info">
+                                    <strong>{{ alerta.cliente_nome }}</strong>
+                                    <span>{{ alerta.cliente_telefone }}</span>
+                                </div>
+                                <div class="retorno-acoes">
+                                    <span class="retorno-data">{{ alerta.data_retorno }}</span>
+                                    {% if alerta.atraso_dias is not none and alerta.atraso_dias > 0 %}
+                                    <span class="retorno-badge atraso">{{ alerta.atraso_dias }}d atraso</span>
+                                    {% else %}
+                                    <span class="retorno-badge hoje">Hoje</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="sem-compromissos">
+                                <p>Nenhum alerta de retorno pendente.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <a class="retorno-link-crm" href="{{ url_for('crm') }}">
+                        Abrir CRM
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </article>
+
+            </section>
+
+            <section class="home-principal">
+                <div class="cards-init">
+                    {% if permissoes_usuario.agenda %}
+                    <article class="card" data-onboarding-target="agenda">
+                    <a href="{{ url_for('agenda') }}">
+                        <i class="fa-solid fa-calendar"></i>
+                        <h2>Agenda</h2>
+                        <p>Acompanhe, organize e gerencie todos os seus agendamentos.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                    {% if permissoes_usuario.clientes %}
+                    <article class="card" data-onboarding-target="clientes">
+                    <a href="{{ url_for('clientes') }}">
+                        <i class="fa-solid fa-person"></i>
+                        <h2>Clientes</h2>
+                        <p>Cadastre, consulte e mantenha o histórico completo dos seus clientes.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                {% if permissoes_usuario.servicos %}
+                    <article class="card" data-onboarding-target="servicos">
+                    <a href="{{ url_for('servicos') }}">
+                        <i class="fa-solid fa-clipboard"></i>
+                        <h2>Serviços</h2>
+                        <p>Cadastre serviços, valores e duração de cada atendimento.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                    {% if permissoes_usuario.checkout %}
+                    <article class="card" data-onboarding-target="checkout">
+                    <a href="{{ url_for('checkout') }}">
+                        <i class="fa-solid fa-money-check"></i>
+                        <h2>Check-out</h2>
+                        <p>Finalize atendimentos e registre pagamentos com praticidade.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                    {% if permissoes_usuario.crm %}
+                    <article class="card" data-onboarding-target="crm">
+                    <a href="{{ url_for('crm') }}">
+                        <i class="fa-solid fa-user-group"></i>
+                        <h2>CRM</h2>
+                        <p>Central de relacionamento para retorno, recorr&ecirc;ncia e reativa&ccedil;&atilde;o de clientes.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                    {% if permissoes_usuario.relatorios %}
+                    <article class="card" data-onboarding-target="relatorios">
+                    <a href="{{ url_for('relatorios') }}">
+                        <i class="fa-solid fa-coins"></i>
+                        <h2>Relat&oacute;rios</h2>
+                        <p>Acompanhe seus relat&oacute;rios com facilidade.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                    {% if permissoes_usuario.despesas %}
+                    <article class="card" data-onboarding-target="despesas">
+                    <a href="{{ url_for('despesas') }}">
+                        <i class="fa-solid fa-receipt"></i>
+                        <h2>Despesas</h2>
+                        <p>Controle e acompanhe suas despesas do dia a dia.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                    {% if permissoes_usuario.dashboard %}
+                    <article class="card" data-onboarding-target="dashboard">
+                    <a href="{{ url_for('dashboard') }}">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h2>Dashboard</h2>
+                        <p>Visualize indicadores, atendimentos e resultados.</p>
+                    </a>
+                </article>
+                {% endif %}
+
+                {% if permissoes_usuario.configuracoes %}
+                    <article class="card" data-onboarding-target="configuracoes">
+                    <a href="{{ url_for('configuracao') }}">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <h2>Configurações</h2>
+                        <p>Configure seu perfil e organize seu sistema.</p>
+                    </a>
+                </article>
+                {% endif %}
+                </div>
+
+                {% set onboarding_total_view = onboarding_total - (0 if permissoes_usuario.servicos else 1) - (0 if permissoes_usuario.clientes else 1) - (0 if permissoes_usuario.profissionais else 1) - (0 if permissoes_usuario.configuracoes else 1) - (0 if permissoes_usuario.agenda else 1) %}
+                {% set onboarding_done_view = onboarding_done + (0 if permissoes_usuario.servicos else 1) + (0 if permissoes_usuario.clientes else 1) + (0 if permissoes_usuario.profissionais else 1) + (0 if permissoes_usuario.configuracoes else 1) + (0 if permissoes_usuario.agenda else 1) %}
+                {% if show_onboarding_card %}
+                <article class="card-onboarding" id="comecando-goagendy">
+                    {% set onboarding_pct = (onboarding_done_view / onboarding_total_view * 100) if onboarding_total_view else 0 %}
+                    <div class="card-onboarding__header">
+                        <i class="fa-solid fa-list-check"></i>
+                        <div>
+                            <h2>Come&ccedil;ando no GoAgendy</h2>
+                            <p>Checklist de configura&ccedil;&atilde;o inicial da plataforma.</p>
+                        </div>
+                        <span class="onboarding-progress">{{ onboarding_done_view }}/{{ onboarding_total_view }}</span>
+                    </div>
+                    <div class="onboarding-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ onboarding_pct|round(0, 'floor') }}">
+                        <span style="width: {{ onboarding_pct|round(0, 'floor') }}%;"></span>
+                    </div>
+                    <ul class="onboarding-list">
+                        {% for step in onboarding_steps %}
+                        <li class="onboarding-item {{ 'is-done' if step.done else '' }}">
+                            <i class="fa-solid {{ 'fa-circle-check' if step.done else 'fa-circle' }}"></i>
+                            {% if step.id == 'servico' and (not permissoes_usuario.servicos) %}
+                            <span>{{ step.label }}</span>
+                            <small>Indispon&iacute;vel no plano atual</small>
+                            {% elif step.id == 'cliente' and (not permissoes_usuario.clientes) %}
+                            <span>{{ step.label }}</span>
+                            <small>Indispon&iacute;vel para este acesso</small>
+                            {% elif step.id == 'profissional' and (not permissoes_usuario.profissionais) %}
+                            <span>{{ step.label }}</span>
+                            <small>Indispon&iacute;vel no plano atual</small>
+                            {% elif step.id == 'horario' and (not permissoes_usuario.configuracoes) %}
+                            <span>{{ step.label }}</span>
+                            <small>Indispon&iacute;vel no plano atual</small>
+                            {% elif step.id == 'agendamento' and (not permissoes_usuario.agenda) %}
+                            <span>{{ step.label }}</span>
+                            <small>Indispon&iacute;vel para este acesso</small>
+                            {% else %}
+                            <a href="{{ step.url }}">{{ step.label }}</a>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% if onboarding_done_view >= onboarding_total_view %}
+                    <p class="onboarding-success">Seu sistema est&aacute; pronto para uso.</p>
+                    {% else %}
+                    <p class="onboarding-hint">Complete os itens para ativar totalmente sua opera&ccedil;&atilde;o.</p>
+                    {% endif %}
+                </article>
+                {% endif %}
+            </section>
+
+        </div>
+    </main>
+
+    <div id="cliente-modal" class="cliente-modal" aria-hidden="true">
+        <div class="cliente-modal__backdrop" data-cliente-close="true"></div>
+        <div class="cliente-modal__content" role="dialog" aria-modal="true" aria-labelledby="clienteModalTitle">
+            <button class="cliente-modal__close" type="button" data-cliente-close="true" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="cliente-modal__header">
+                <h3 id="clienteModalTitle">Cadastro do cliente</h3>
+            </div>
+            <div class="cliente-modal__body">
+                <div class="cliente-modal__row">
+                    <span>Nome</span>
+                    <strong id="clienteModalNome"></strong>
+                </div>
+                <div class="cliente-modal__row">
+                    <span>Número</span>
+                    <strong id="clienteModalNumero"></strong>
+                </div>
+                <div class="cliente-modal__row">
+                    <span>Serviço</span>
+                    <strong id="clienteModalServico"></strong>
+                </div>
+                <div class="cliente-modal__row">
+                    <span>Profissional</span>
+                    <strong id="clienteModalProfissional"></strong>
+                </div>
+                <div class="cliente-modal__row">
+                    <span>Status</span>
+                    <strong id="clienteModalStatus"></strong>
+                </div>
+                <div class="cliente-modal__row">
+                    <span>Horario</span>
+                    <strong id="clienteModalHorario"></strong>
+                </div>
+            </div>
+            <div class="cliente-modal__actions">
+                <a id="clienteModalWhatsapp" class="cliente-modal__whatsapp" href="#" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    Enviar mensagem no WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <button class="support-bubble" id="support-bubble" type="button" aria-label="Suporte">
+        <i class="fa-solid fa-headset"></i>
+        <span class="support-tooltip">Suporte</span>
+    </button>
+
+    <button class="agendamento-bubble" id="agendamentoBubble" type="button" aria-label="Links para clientes">
+        <i class="fa-solid fa-calendar-plus"></i>
+        <span class="agendamento-tooltip">Links do cliente</span>
+    </button>
+    <div class="agendamento-popover" id="agendamentoPopover" aria-hidden="true">
+        <div class="agendamento-popover-header">
+            <strong>Links para clientes</strong>
+            <span class="agendamento-popover-sub">Compartilhe ou mostre o QR Code.</span>
+            <button type="button" class="agendamento-popover-close" data-agendamento-close="true" aria-label="Fechar">×</button>
+        </div>
+        <label for="linkAgendamento" class="agendamento-popover-label">Agendamento online</label>
+        <input id="linkAgendamento" type="text" value="{{ link_agendamento }}" readonly>
+        <div class="agendamento-popover-actions">
+            <button type="button" id="copiarLinkAgendamento">Copiar</button>
+            <a class="agendamento-online-open" href="{{ link_agendamento }}" target="_blank" rel="noopener">Abrir</a>
+        </div>
+        <div class="agendamento-qr">
+            <img id="qrAgendamento" alt="QR Code agendamento online">
+            <a id="qrAgendamentoDownload" class="agendamento-qr-download" download="qr-agendamento-online.png">Baixar QR</a>
+            <small>Escaneie para abrir</small>
+        </div>
+        <label for="linkPortalCliente" class="agendamento-popover-label">Portal do cliente</label>
+        <input id="linkPortalCliente" type="text" value="{{ link_cliente_portal }}" readonly>
+        <div class="agendamento-popover-actions">
+            <button type="button" id="copiarLinkPortalCliente">Copiar</button>
+            <a class="agendamento-online-open" href="{{ link_cliente_portal }}" target="_blank" rel="noopener">Abrir</a>
+        </div>
+        <div class="agendamento-qr">
+            <img id="qrPortalCliente" alt="QR Code portal do cliente">
+            <a id="qrPortalClienteDownload" class="agendamento-qr-download" download="qr-portal-cliente.png">Baixar QR</a>
+            <small>Escaneie para abrir</small>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260324-solicitacoes-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content support-modal__content--compact" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header compact">
+        <h3 id="supportTitle">Suporte</h3>
+      </div>
+
+      <div class="support-modal__actions compact">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goagendy - Tutorial</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tutorial.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="menu-parity-init tutorial-page header-shift-left">
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+  {% set app_header_title_html %}Tutorial{% endset %}
+{% include '_app_header.html' %}
+
+<main class="tutorial-main">
+    <section class="tutorial-hero">
+      <h2>Vídeos de Tutorial</h2>
+      <p>Aprenda rapidamente as rotinas do sistema: agenda, clientes, financeiro, relatórios e configurações.</p>
+    </section>
+
+    <section class="tutorial-grid">
+      <article class="tutorial-card">
+        <h3>Agenda e marcações</h3>
+        <iframe src="https://www.youtube.com/embed?listType=search&list=agendamento+online+sistema+agenda" title="Tutorial Agenda" loading="lazy" allowfullscreen></iframe>
+      </article>
+      <article class="tutorial-card">
+        <h3>Cadastro de clientes</h3>
+        <iframe src="https://www.youtube.com/embed?listType=search&list=cadastro+de+clientes+sistema" title="Tutorial Clientes" loading="lazy" allowfullscreen></iframe>
+      </article>
+      <article class="tutorial-card">
+        <h3>Check-out e pagamentos</h3>
+        <iframe src="https://www.youtube.com/embed?listType=search&list=checkout+pagamentos+sistema" title="Tutorial Checkout" loading="lazy" allowfullscreen></iframe>
+      </article>
+      <article class="tutorial-card">
+        <h3>Serviços e profissionais</h3>
+        <iframe src="https://www.youtube.com/embed?listType=search&list=cadastro+de+servicos+e+profissionais" title="Tutorial Serviços e Profissionais" loading="lazy" allowfullscreen></iframe>
+      </article>
+      <article class="tutorial-card">
+        <h3>Relatórios e dashboard</h3>
+        <iframe src="https://www.youtube.com/embed?listType=search&list=relatorios+dashboard+sistema+gestao" title="Tutorial Relatórios" loading="lazy" allowfullscreen></iframe>
+      </article>
+      <article class="tutorial-card">
+        <h3>Configurações gerais</h3>
+        <iframe src="https://www.youtube.com/embed?listType=search&list=configuracao+de+sistema+agenda" title="Tutorial Configurações" loading="lazy" allowfullscreen></iframe>
+      </article>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,210 @@
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <title>Goagendy - Registro Trial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cad.css', v='20260309-cadastro-responsive-3') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <style>
+        .input-wrap.has-toggle input {
+            padding-right: 46px;
+        }
+        .senha-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #4b5563;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            z-index: 3;
+        }
+        .senha-toggle:hover {
+            color: #02083f;
+            background: rgba(2, 8, 63, 0.06);
+        }
+        .input-wrap.has-toggle .senha-toggle i {
+            position: static;
+            left: auto;
+            top: auto;
+            transform: none;
+            pointer-events: auto;
+            color: inherit;
+            font-size: 15px;
+        }
+    </style>
+</head>
+
+<body class="cadastro-page" data-no-theme="1" data-no-back="1">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    <div class="cad-bg" aria-hidden="true">
+        <span class="cad-orb orb-1"></span>
+        <span class="cad-orb orb-2"></span>
+        <span class="cad-orb orb-3"></span>
+        <span class="cad-orb orb-4"></span>
+        <span class="cad-grid"></span>
+        <span class="cad-particle p1"></span>
+        <span class="cad-particle p2"></span>
+        <span class="cad-particle p3"></span>
+        <span class="cad-particle p4"></span>
+        <span class="cad-particle p5"></span>
+        <span class="cad-particle p6"></span>
+    </div>
+
+    <main class="login-shell">
+        <aside class="login-brand-panel" aria-hidden="true">
+            <img class="login-brand-logo" src="{{ url_for('static', filename='icon/icone.png') }}" alt="Goagendy">
+            <h2>Ative seu trial e comece em minutos.</h2>
+            <p>Teste completo por {{ trial_days }} dias, sem cart&atilde;o e sem compromisso.</p>
+            <ul>
+                <li><i class="fa-solid fa-circle-check"></i> Acesso imediato ap&oacute;s o cadastro</li>
+                <li><i class="fa-solid fa-circle-check"></i> Agenda, clientes e relat&oacute;rios liberados</li>
+                <li><i class="fa-solid fa-circle-check"></i> Migra&ccedil;&atilde;o simples para plano pago</li>
+            </ul>
+        </aside>
+
+        <section class="login-wrapper">
+            <div class="container">
+                <img src="/static/icon/icone.png" alt="Icone Goagendy">
+                <p class="container-tag">Trial de {{ trial_days }} dias</p>
+                <h1>Crie sua conta gratuita</h1>
+                <p class="container-subtitle">Preencha os dados abaixo para liberar seu teste completo.</p>
+
+                <form method="POST" class="cadastro-form">
+                    <section class="form-section">
+                        <h2>Dados principais</h2>
+                        <p class="section-hint">Informa&ccedil;&otilde;es do respons&aacute;vel e da empresa.</p>
+
+                        <label for="trialNome">Nome do respons&aacute;vel <span>*</span></label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-user"></i>
+                            <input id="trialNome" type="text" name="nome" placeholder="Ex.: Maria Fernanda Santos" required>
+                        </div>
+
+                        <label for="trialEmpresa">Nome da empresa <span>*</span></label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-building"></i>
+                            <input id="trialEmpresa" type="text" name="empresa" placeholder="Ex.: Studio Beleza Viva" required>
+                        </div>
+
+                        <label for="trialWhatsapp">WhatsApp <span>*</span></label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-phone"></i>
+                            <input id="trialWhatsapp" type="tel" name="whatsapp" placeholder="(75) 99999-9999" inputmode="numeric" pattern="[\d\s()+-]{10,20}" title="Informe um n&uacute;mero de WhatsApp v&aacute;lido com DDD." required>
+                        </div>
+                    </section>
+
+                    <section class="form-section">
+                        <h2>Acesso e seguran&ccedil;a</h2>
+                        <p class="section-hint">Defina e-mail e senha para entrar na plataforma.</p>
+
+                        <label for="trialEmail">E-mail <span>*</span></label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input id="trialEmail" type="email" name="email" placeholder="seuemail@empresa.com" required>
+                        </div>
+
+                        <label for="trialSenha">Senha <span>*</span></label>
+                        <div class="input-wrap has-toggle">
+                            <i class="fa-solid fa-lock"></i>
+                            <input id="trialSenha" type="password" name="senha" minlength="6" placeholder="M&iacute;nimo de 6 caracteres" required>
+                            <button type="button" class="senha-toggle" data-toggle-senha="trialSenha" aria-label="Mostrar senha">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+
+                        <label for="trialConfirmar">Confirmar senha <span>*</span></label>
+                        <div class="input-wrap has-toggle">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input id="trialConfirmar" type="password" name="confirmar_senha" minlength="6" placeholder="Repita sua senha" required>
+                            <button type="button" class="senha-toggle" data-toggle-senha="trialConfirmar" aria-label="Mostrar senha">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </section>
+
+                    <div class="consent-wrap">
+                        <label class="consent-check" for="trialAceiteTermos">
+                            <input id="trialAceiteTermos" type="checkbox" name="aceite_termos" required>
+                            <span>Li e concordo com os <a href="{{ url_for('termos_uso') }}" target="_blank" rel="noopener">Termos de Uso</a> e <a href="{{ url_for('politica_privacidade') }}" target="_blank" rel="noopener">Pol&iacute;tica de Privacidade</a>.</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-cadastrar">
+                        <i class="fa-solid fa-rocket"></i>
+                        <span>Ativar trial agora</span>
+                    </button>
+                </form>
+
+                <a class="voltar-login" href="{{ url_for('login') }}">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar ao login</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script>
+        document.querySelectorAll("[data-toggle-senha]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const inputId = btn.getAttribute("data-toggle-senha");
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                const visivel = input.type === "text";
+                input.type = visivel ? "password" : "text";
+                const icon = btn.querySelector("i");
+                if (icon) {
+                    icon.className = visivel ? "fa-solid fa-eye" : "fa-solid fa-eye-slash";
+                }
+                btn.setAttribute("aria-label", visivel ? "Mostrar senha" : "Ocultar senha");
+            });
+        });
+
+        document.querySelectorAll("form.cadastro-form input[name='aceite_termos']").forEach((checkbox) => {
+            const mensagem = "Para continuar, marque que leu e concorda com os Termos de Uso e Pol\u00edtica de Privacidade.";
+            checkbox.addEventListener("invalid", () => {
+                if (checkbox.validity.valueMissing) {
+                    checkbox.setCustomValidity(mensagem);
+                }
+            });
+            checkbox.addEventListener("change", () => checkbox.setCustomValidity(""));
+            checkbox.addEventListener("input", () => checkbox.setCustomValidity(""));
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

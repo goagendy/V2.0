@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Agendamentos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cliente_portal.css', v='20260325-portal-16') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="portal-page">
+    <div class="cad-bg" aria-hidden="true">
+        <span class="cad-orb orb-1"></span>
+        <span class="cad-orb orb-2"></span>
+        <span class="cad-orb orb-3"></span>
+        <span class="cad-orb orb-4"></span>
+        <span class="cad-grid"></span>
+        <span class="cad-particle p1"></span>
+        <span class="cad-particle p2"></span>
+        <span class="cad-particle p3"></span>
+        <span class="cad-particle p4"></span>
+        <span class="cad-particle p5"></span>
+        <span class="cad-particle p6"></span>
+    </div>
+    <div class="portal-shell">
+        <div class="portal-topbar">
+            <div class="portal-topbar-spacer" aria-hidden="true"></div>
+            <div class="portal-brand">
+                <h1>{{ empresa_dados.nome_fantasia if empresa_dados else empresa }}</h1>
+                <span>Seus próximos horários</span>
+            </div>
+            <form class="portal-logout" method="POST" action="{{ url_for('cliente_portal_logout', empresa=empresa) }}">
+                <button type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+            </form>
+        </div>
+
+        <main class="portal-content">
+            <section class="portal-hero">
+                <a class="back-link" href="{{ url_for('cliente_portal_home', empresa=empresa) }}">
+                    <span class="back-icon">←</span> Voltar ao portal
+                </a>
+                <h2>Meus agendamentos</h2>
+                <p>Confira detalhes do atendimento e faça check-in no dia.</p>
+            </section>
+
+            <section class="agendamentos-lista" id="listaAgendamentos">
+                <div class="portal-login-card">
+                    <p>Carregando seus agendamentos...</p>
+                </div>
+            </section>
+        </main>
+
+        <div class="portal-footer">Agendamentos atualizados em tempo real.</div>
+    </div>
+
+    <div class="checkin-overlay" id="checkinOverlay" aria-hidden="true">
+        <div class="checkin-overlay__backdrop"></div>
+        <div class="checkin-overlay__card" role="dialog" aria-modal="true" aria-live="polite">
+            <div class="checkin-overlay__spinner" aria-hidden="true"></div>
+            <h3 id="checkinOverlayTitle">Você está na fila de atendimento</h3>
+            <p class="checkin-overlay__sub" id="checkinOverlaySub">
+                Por favor, aguarde. Você será chamado em breve.
+            </p>
+            <div class="checkin-overlay__eta">
+                <span>Tempo estimado:</span>
+                <strong id="checkinOverlayTime">02:48</strong>
+            </div>
+            <div class="checkin-overlay__progress">
+                <div class="checkin-overlay__bar" id="checkinOverlayBar"></div>
+            </div>
+            <p class="checkin-overlay__note" id="checkinOverlayNote">
+                Você será chamado em breve pelo profissional.
+            </p>
+            <button class="checkin-overlay__close" id="checkinOverlayClose" type="button">
+                Voltar para meus agendamentos
+            </button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/cliente_portal.js', v='20260325-portal-6') }}"></script>
+</body>
+</html>
+

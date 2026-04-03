@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}" />
+    <title>Goagendy - Criar Cadastro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cad.css', v='20260309-cadastro-responsive-3') }}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}" />
+  </head>
+
+  <body class="cadastro-page">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+    <div class="cad-bg" aria-hidden="true">
+      <span class="cad-orb orb-1"></span>
+      <span class="cad-orb orb-2"></span>
+      <span class="cad-orb orb-3"></span>
+      <span class="cad-orb orb-4"></span>
+      <span class="cad-grid"></span>
+      <span class="cad-particle p1"></span>
+      <span class="cad-particle p2"></span>
+      <span class="cad-particle p3"></span>
+      <span class="cad-particle p4"></span>
+      <span class="cad-particle p5"></span>
+      <span class="cad-particle p6"></span>
+    </div>
+
+    <main class="login-shell">
+      <aside class="login-brand-panel" aria-hidden="true">
+        <img class="login-brand-logo" src="{{ url_for('static', filename='icon/icone.png') }}" alt="Goagendy">
+        <h2>Pagamento confirmado. Falta só ativar sua conta.</h2>
+        <p>Conclua o cadastro e comece a usar seu plano agora.</p>
+        <ul>
+          <li><i class="fa-solid fa-circle-check"></i> Convite validado com segurança</li>
+          <li><i class="fa-solid fa-circle-check"></i> Plano {% if convite.plano == 'medio' %}Padr&atilde;o{% elif convite.plano == 'basico' %}B&aacute;sico{% elif convite.plano == 'premium' %}Premium{% else %}{{ convite.plano|capitalize }}{% endif %} confirmado</li>
+          <li><i class="fa-solid fa-circle-check"></i> Acesso liberado ao concluir</li>
+        </ul>
+      </aside>
+
+      <section class="login-wrapper">
+        <div class="container">
+          <img src="/static/icon/icone.png" alt="Icone Goagendy" />
+          <p class="container-tag">Convite aprovado</p>
+          <h1>Finalize seu cadastro</h1>
+          <p class="container-subtitle">Preencha os dados finais para ativar sua conta.</p>
+
+          <form method="POST" class="cadastro-form">
+            <section class="form-section">
+              <h2>Plano contratado</h2>
+              <p class="section-hint">
+                <strong>Plano confirmado:</strong> {% if convite.plano == 'medio' %}Padr&atilde;o{% elif convite.plano == 'basico' %}B&aacute;sico{% elif convite.plano == 'premium' %}Premium{% else %}{{ convite.plano|capitalize }}{% endif %}
+              </p>
+            </section>
+
+            <section class="form-section">
+              <h2>Dados da conta</h2>
+              <p class="section-hint">Dados que você usará para entrar no sistema.</p>
+
+              <label for="conviteNome">Nome completo <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input id="conviteNome" type="text" name="nome" placeholder="Ex.: Maria Fernanda Santos" value="{{ convite.nome }}" required />
+              </div>
+
+              <label for="conviteNumero">Telefone <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-phone"></i>
+                <input id="conviteNumero" type="tel" name="numero" placeholder="(75) 00000-0000" required />
+              </div>
+
+              <label for="conviteEmail">Email do convite</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-envelope"></i>
+                <input id="conviteEmail" type="email" value="{{ convite.email }}" disabled />
+              </div>
+
+              <label for="conviteEmpresa">Empresa <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-building"></i>
+                <input id="conviteEmpresa" type="text" name="empresa" placeholder="Ex.: Estudio Beleza Viva" required />
+              </div>
+
+              <label for="conviteSenha">Senha <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input id="conviteSenha" type="password" name="senha" placeholder="Digite sua senha" required />
+              </div>
+            </section>
+
+            <div class="consent-wrap">
+              <label class="consent-check" for="conviteAceiteTermos">
+                <input id="conviteAceiteTermos" type="checkbox" name="aceite_termos" required />
+                <span>Li e concordo com os <a href="{{ url_for('termos_uso') }}" target="_blank" rel="noopener">Termos de Uso</a> e <a href="{{ url_for('politica_privacidade') }}" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-cadastrar">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Criar cadastro</span>
+            </button>
+          </form>
+
+          <a class="voltar-login" href="/login">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar ao login</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+    <div id="support-modal" class="support-modal" aria-hidden="true">
+      <div class="support-modal__backdrop" data-support-close="true"></div>
+      <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+        <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="support-modal__header">
+          <div class="support-modal__icon">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div>
+            <h3 id="supportTitle">Suporte Goagendy</h3>
+            <p>Como prefere falar com a gente?</p>
+          </div>
+        </div>
+
+        <div class="support-modal__actions">
+          <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i>
+            WhatsApp
+          </a>
+          <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+            <i class="fa-solid fa-envelope"></i>
+            E-mail
+          </a>
+          <a class="support-action" href="#" data-support-hours="true">
+            <i class="fa-solid fa-clock"></i>
+            Horários
+          </a>
+        </div>
+
+        <div class="support-modal__hours" id="supportHours">
+          Seg a Sex • 08h às 18h
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script>
+      document.querySelectorAll("form.cadastro-form input[name='aceite_termos']").forEach((checkbox) => {
+        const mensagem = "Para continuar, marque que leu e concorda com os Termos de Uso e Política de Privacidade.";
+        checkbox.addEventListener("invalid", () => {
+          if (checkbox.validity.valueMissing) {
+            checkbox.setCustomValidity(mensagem);
+          }
+        });
+        checkbox.addEventListener("change", () => checkbox.setCustomValidity(""));
+        checkbox.addEventListener("input", () => checkbox.setCustomValidity(""));
+      });
+    </script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

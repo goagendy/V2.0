@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Agenda</title>
+
+  <!-- FullCalendar -->
+  <script src="{{ url_for('static', filename='vendor/fullcalendar/index.global.min.js') }}"></script>
+
+  <!-- Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agenda.css', v='20260319-agenda-pink-home-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+  <style>
+    body.agenda-page .menu-lateral {
+      background-color: #2f365a !important;
+      background-image: none !important;
+      border-right: 1px solid #4a588d !important;
+      z-index: 1300 !important;
+    }
+
+    body.agenda-page .menu-lateral ul,
+    body.agenda-page .menu-lateral ul li {
+      background: #2f365a !important;
+    }
+
+    body.agenda-page .menu-lateral ul li a {
+      background: #3b4678 !important;
+      color: #ffffff !important;
+    }
+
+    body.agenda-page .menu-lateral ul li a:focus-visible,
+    body.agenda-page .menu-lateral ul li:hover {
+      background: #4a5d9c !important;
+    }
+
+    body.agenda-page .menu-lateral ul li a.is-active {
+      background: #6b87d8 !important;
+      color: #ffffff !important;
+    }
+
+    body.agenda-page .background {
+      z-index: 1100 !important;
+    }
+
+    body.pink.agenda-page .menu-lateral {
+      background: linear-gradient(180deg, #f6dce8 0%, #eed1de 100%) !important;
+      border-right: 1px solid #e0aec5 !important;
+      box-shadow: 8px 0 24px rgba(186, 109, 145, 0.18) !important;
+    }
+
+    body.pink.agenda-page .menu-lateral ul,
+    body.pink.agenda-page .menu-lateral ul li {
+      background: transparent !important;
+    }
+
+    body.pink.agenda-page .menu-lateral ul li a {
+      background: rgba(255, 248, 252, 0.78) !important;
+      color: #6c3450 !important;
+      border: 1px solid rgba(219, 151, 182, 0.28) !important;
+    }
+
+    body.pink.agenda-page .menu-lateral ul li a:focus-visible,
+    body.pink.agenda-page .menu-lateral ul li:hover {
+      background: rgba(252, 238, 245, 0.96) !important;
+    }
+
+    body.pink.agenda-page .menu-lateral ul li a.is-active {
+      background: linear-gradient(180deg, #e8b8ce 0%, #dfabc3 100%) !important;
+      color: #5d2d45 !important;
+      border-color: rgba(198, 119, 156, 0.34) !important;
+    }
+
+  </style>
+</head>
+
+<body class="agenda-page header-shift-left">
+
+  
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+<!-- HEADER -->
+  {% set app_header_title_html %}Agenda{% endset %}
+{% include '_app_header.html' %}
+
+<div class="agenda-mobile-bar" id="agendaMobileBar" aria-label="Controles da agenda">
+    <button type="button" id="agendaProfissionalTopBtn" class="agenda-mobile-profissional" aria-label="Selecionar profissional" onclick="controlarSidebarAgenda(true)">
+      <i class="fa-solid fa-user"></i>
+      <span id="agendaProfissionalTopNome">Profissional</span>
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+    <div class="agenda-mobile-nav">
+      <button type="button" id="agendaPrevDay" class="agenda-mobile-btn icon-only" aria-label="Dia anterior">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <strong id="agendaCurrentLabel">Hoje</strong>
+      <button type="button" id="agendaNextDay" class="agenda-mobile-btn icon-only" aria-label="Próximo dia">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+    <div class="agenda-mobile-view">
+      <button type="button" id="agendaViewDay" class="agenda-mobile-btn is-active">Dia</button>
+      <button type="button" id="agendaViewWeek" class="agenda-mobile-btn">Semana</button>
+    </div>
+  </div>
+
+  <div class="agenda-sidebar-backdrop" id="agendaSidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- LAYOUT PRINCIPAL -->
+  <div class="agenda-layout">
+
+    <aside class="agenda-profissionais" id="agendaSidebar">
+      <div class="agenda-sidebar-top">
+        <div>
+          <h2>Painel da Agenda</h2>
+          <p>Calendário rápido e visão dos profissionais</p>
+        </div>
+        <span class="agenda-sidebar-badge">Semana</span>
+      </div>
+
+      <div class="mini-calendario">
+        <h3>calendário</h3>
+        <div id="miniCalendar"></div>
+      </div>
+
+      <div class="agenda-sidebar-section-head">
+        <h3>Profissionais</h3>
+        <span class="agenda-sidebar-sub">Selecione para filtrar</span>
+      </div>
+      {% if permissoes_usuario is defined and permissoes_usuario.profissionais %}
+      <button type="button" class="agenda-add-profissional" id="agendaAddProfissionalBtn">
+        <i class="fa-solid fa-plus"></i>
+        Adicionar profissional
+      </button>
+      {% endif %}
+      <ul id="listaProfissionais"></ul>
+
+      <div class="prof-mini" id="profMini" aria-live="polite">
+        <div class="prof-mini-header">
+          <div class="prof-mini-avatar" id="profMiniAvatar">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="prof-mini-info">
+            <strong id="profMiniNome">Selecione um profissional</strong>
+            <span id="profMiniFuncao">---</span>
+          </div>
+        </div>
+        <div class="prof-mini-stats">
+          <div class="stat stat-clickable" data-stat-tipo="agendamentos">
+            <span class="stat-label">Agendamentos</span>
+            <span class="stat-value" id="profMiniTotal">0</span>
+          </div>
+          <div class="stat stat-clickable" data-stat-tipo="confirmados">
+            <span class="stat-label">Confirmados</span>
+            <span class="stat-value" id="profMiniConfirmados">0</span>
+          </div>
+          <div class="stat stat-clickable" data-stat-tipo="em_espera">
+            <span class="stat-label">Em espera</span>
+            <span class="stat-value" id="profMiniEmEspera">0</span>
+          </div>
+          <div class="stat stat-clickable" data-stat-tipo="atendidos">
+            <span class="stat-label">Atendidos</span>
+            <span class="stat-value" id="profMiniAtendidos">0</span>
+          </div>
+          <div class="stat stat-clickable" data-stat-tipo="faltantes">
+            <span class="stat-label">Faltantes</span>
+            <span class="stat-value" id="profMiniFaltantes">0</span>
+          </div>
+        </div>
+        <div class="prof-mini-periodo" id="profMiniPeriodo">Semana atual</div>
+      </div>
+
+      <div class="agenda-status-legend" aria-label="Legenda de status">
+        <h4>Status</h4>
+        <div class="agenda-status-legend-grid">
+          <span class="legend-item"><i class="dot dot-agendado"></i>Agendado</span>
+          <span class="legend-item"><i class="dot dot-confirmado"></i>Confirmado</span>
+          <span class="legend-item"><i class="dot dot-espera"></i>Em espera</span>
+          <span class="legend-item"><i class="dot dot-atendido"></i>Atendido</span>
+          <span class="legend-item"><i class="dot dot-faltou"></i>Faltou</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="agenda-calendar-wrap">
+      <section class="agenda-mini-dashboard" id="agendaMiniDashboard" aria-label="Resumo da agenda">
+        <article class="agenda-kpi-card agenda-kpi-card-clickable" data-kpi="agendamentos" role="button" tabindex="0" aria-label="Abrir pré-visualização de agendamentos" onclick="abrirModalKpiPreview('agendamentos')">
+          <span class="agenda-kpi-icon"><i class="fa-solid fa-calendar-week"></i></span>
+          <strong id="agendaKpiSemana">0</strong>
+          <span class="agenda-kpi-label">Agendamentos</span>
+        </article>
+        <article class="agenda-kpi-card agenda-kpi-card-clickable" data-kpi="confirmados" role="button" tabindex="0" aria-label="Abrir pré-visualização de confirmados" onclick="abrirModalKpiPreview('confirmados')">
+          <span class="agenda-kpi-icon"><i class="fa-solid fa-circle-check"></i></span>
+          <strong id="agendaKpiConfirmados">0</strong>
+          <span class="agenda-kpi-label">Confirmados</span>
+        </article>
+        <article class="agenda-kpi-card agenda-kpi-card-clickable" data-kpi="em_espera" role="button" tabindex="0" aria-label="Abrir pré-visualização de em espera" onclick="abrirModalKpiPreview('em_espera')">
+          <span class="agenda-kpi-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+          <strong id="agendaKpiEspera">0</strong>
+          <span class="agenda-kpi-label">Em espera</span>
+        </article>
+        <article class="agenda-kpi-card agenda-kpi-card-clickable" data-kpi="atendidos" role="button" tabindex="0" aria-label="Abrir pré-visualização de atendidos" onclick="abrirModalKpiPreview('atendidos')">
+          <span class="agenda-kpi-icon"><i class="fa-solid fa-handshake"></i></span>
+          <strong id="agendaKpiAtendidos">0</strong>
+          <span class="agenda-kpi-label">Atendidos</span>
+        </article>
+        <article class="agenda-kpi-card agenda-kpi-card-clickable" data-kpi="faltas" role="button" tabindex="0" aria-label="Abrir pré-visualização de faltas" onclick="abrirModalKpiPreview('faltas')">
+          <span class="agenda-kpi-icon"><i class="fa-solid fa-user-xmark"></i></span>
+          <strong id="agendaKpiFaltas">0</strong>
+          <span class="agenda-kpi-label">Faltas</span>
+        </article>
+        <article class="agenda-kpi-card agenda-kpi-card-clickable" data-kpi="receita" role="button" tabindex="0" aria-label="Abrir pré-visualização de receita prevista" onclick="abrirModalKpiPreview('receita')">
+          <span class="agenda-kpi-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+          <div class="agenda-kpi-value-row">
+            <strong id="agendaKpiReceita">R$ 0,00</strong>
+            <span id="agendaKpiReceitaTrend" class="agenda-kpi-trend trend-neutral" title="Receita na média do mês">
+              <i id="agendaKpiReceitaTrendIcon" class="fa-solid fa-arrow-right"></i>
+            </span>
+          </div>
+          <span class="agenda-kpi-label">Receita prevista</span>
+        </article>
+      </section>
+      <div id="calendar"></div>
+    </div>
+
+  </div>
+
+  <button type="button" id="agendaFabNovo" class="agenda-fab-novo" aria-label="Novo agendamento">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <!-- MODAL NOVO AGENDAMENTO -->
+  <div class="modal" id="modalAgendamento">
+    <div class="modal-content modal-agendamento">
+      <div class="modal-agendamento-header">
+        <h3>Novo agendamento</h3>
+        <button class="modal-agendamento-close" type="button" onclick="fecharModalAgendamento()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-agendamento-body">
+        <div class="campo">
+          <label>Profissional</label>
+          <div class="agendamento-profissional-atual" id="agendamentoProfissionalNome">Selecione um profissional</div>
+        </div>
+        <div class="campo">
+          <label>Status do atendimento</label>
+          <div class="custom-select" data-select="statusSelect">
+            <button type="button" class="custom-select-trigger">
+              <span class="custom-select-value">Selecione</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="custom-select-menu"></div>
+          </div>
+          <select id="statusSelect" class="visually-hidden"></select>
+        </div>
+
+        <div class="campo">
+          <label>Cliente</label>
+          <div class="cliente-busca">
+            <div class="cliente-busca-input">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="clienteBusca" type="text" placeholder="Pesquisar por nome ou telefone" autocomplete="off">
+            </div>
+            <div id="clienteResultados" class="cliente-resultados"></div>
+            <div id="clienteSelecionado" class="cliente-selecionado is-hidden"></div>
+            <div id="clienteCriar" class="cliente-criar is-hidden">
+              <p>Cliente não encontrado. Quer criar um novo?</p>
+              <div class="cliente-criar-campos">
+                <input id="clienteNovoNome" type="text" placeholder="Nome do cliente">
+                <input id="clienteNovoTelefone" type="text" placeholder="Telefone do cliente" inputmode="numeric" autocomplete="tel" maxlength="15">
+              </div>
+              <button id="clienteCriarBtn" type="button">Criar cliente</button>
+            </div>
+            <select id="clienteSelect" style="display:none;"></select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Serviço</label>
+          <div class="servico-adicionar">
+            <select id="servicoSelect"></select>
+            <button type="button" class="btn-add-servico" id="btnAddServico">Adicionar</button>
+          </div>
+          <div id="listaServicosSelecionados" class="servicos-selecionados"></div>
+        </div>
+      </div>
+
+      <div class="modal-agendamento-resumo">
+        <div class="resumo-item">
+          <span>Valor</span>
+          <strong>R$ <span id="valorServico">0</span></strong>
+        </div>
+        <div class="resumo-item">
+          <span>Duração</span>
+          <strong><span id="duracaoServico">0</span> min</strong>
+        </div>
+        <div class="resumo-item" id="horaFimPreview"></div>
+      </div>
+
+      <div class="acoes-modal">
+        <button onclick="salvarAgendamento()">Salvar</button>
+        <button onclick="excluirAgendamento()" id="btnExcluir" style="display:none;">Excluir</button>
+        <button onclick="fecharModalAgendamento()" class="btn-cancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR EXCLUSÃO -->
+  <div id="modalConfirmar" class="modal-confirmar">
+    <div class="modal-box">
+      <h3>Confirmar exclusão</h3>
+      <p>Tem certeza que deseja excluir este agendamento?</p>
+
+      <div class="modal-acoes">
+        <button class="btn-cancelar" onclick="fecharConfirmacao()">Cancelar</button>
+        <button class="btn-excluir" onclick="confirmarExclusao()">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHECKOUT -->
+  <div id="modalCheckoutPrompt" class="modal-confirmar">
+    <div class="modal-box modal-checkout">
+      <h3>Finalizar atendimento</h3>
+      <p>Deseja iniciar o checkout do cliente agora?</p>
+      <div class="modal-acoes">
+        <button class="btn-cancelar" onclick="fecharModalCheckoutPrompt()">Não</button>
+        <button class="btn-checkout-confirm" onclick="confirmarCheckoutPrompt()">Sim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalSolicitacaoOnline" class="modal-confirmar">
+    <div class="modal-box modal-checkout">
+      <h3>Novo pedido de agendamento</h3>
+      <p id="solicitacaoOnlineResumo">Cliente solicitou agendamento.</p>
+      <div class="modal-acoes">
+        <button class="btn-cancelar" type="button" onclick="fecharModalSolicitacaoOnline()">Agora não</button>
+        <button class="btn-checkout-confirm" type="button" onclick="confirmarSolicitacaoOnline()">Confirmar e agendar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalSolicitacaoOnlineWhatsapp" class="modal-confirmar">
+    <div class="modal-box modal-checkout">
+      <h3>Enviar confirmação no WhatsApp</h3>
+      <p id="solicitacaoOnlineWhatsappResumo">O agendamento foi confirmado. Deseja enviar a mensagem para o cliente?</p>
+      <textarea id="solicitacaoOnlineWhatsappTexto" style="width:100%;min-height:170px;margin-top:10px;border:1px solid #d9e0ee;border-radius:10px;padding:10px;resize:vertical;"></textarea>
+      <div class="modal-acoes">
+        <button class="btn-cancelar" type="button" onclick="fecharModalSolicitacaoOnlineWhatsapp()">Agora não</button>
+        <button class="btn-checkout-confirm" type="button" onclick="enviarWhatsappSolicitacaoOnline()">Enviar WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO PROFISSIONAL -->
+  {% if permissoes_usuario is defined and permissoes_usuario.profissionais %}
+  <div id="modalAdicionarProfissional" class="modal-confirmar" aria-hidden="true">
+    <div class="modal-content modal-agendamento modal-profissional">
+      <div class="modal-agendamento-header">
+        <h3>Novo profissional</h3>
+        <button class="modal-agendamento-close" type="button" id="fecharModalProfissional">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-agendamento-body">
+        <div class="campo">
+          <label>Nome</label>
+          <input id="novoProfissionalNome" type="text" placeholder="Nome do profissional" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label>Função</label>
+          <input id="novoProfissionalFuncao" type="text" placeholder="Ex.: Cabeleireira">
+        </div>
+        <div class="campo">
+          <label>Foto do profissional</label>
+          <input id="novoProfissionalFoto" type="file" accept="image/*">
+          <div class="profissional-foto-preview">
+            <div class="profissional-foto-placeholder">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <img id="novoProfissionalFotoPreviewImg" alt="Pré-visualização da foto" />
+            <span class="profissional-foto-hint">Opcional</span>
+          </div>
+        </div>
+      </div>
+      <div class="acoes-modal">
+        <button type="button" id="salvarProfissionalAgenda">Salvar</button>
+        <button type="button" class="btn-cancelar" id="cancelarProfissionalAgenda">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- MODAL SUCESSO AGENDAMENTO -->
+  <div id="modalAgendamentoSucesso" class="modal-confirmar" aria-hidden="true">
+    <div class="modal-box modal-sucesso-agendamento">
+      <div class="sucesso-check" aria-hidden="true">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3>Agendamento concluído!</h3>
+      <p>Horário reservado com sucesso.</p>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES -->
+  <div class="modal-detalhes" id="modalDetalhes">
+    <div class="modal-detalhes-box animate">
+
+      <div class="modal-header">
+      <div class="modal-header-info">
+          <h3>
+            <span id="detalheClienteBtn" class="agenda-cliente-link">
+              <i class="fa-solid fa-user"></i>
+              <span id="detalheClienteNome">Cliente</span>
+            </span>
+          </h3>
+          <div class="modal-header-badges">
+            <span id="detalheStatusBadge" class="status-badge">Status</span>
+            <span id="detalheEditBadge" class="edit-badge">Modo edição</span>
+          </div>
+      </div>
+        <button class="fechar" onclick="fecharModalDetalhes()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="status-body">
+          <label>Status</label>
+          <div class="custom-select" data-select="detalheStatus">
+            <button type="button" class="custom-select-trigger">
+              <span class="custom-select-value">Selecione</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="custom-select-menu"></div>
+          </div>
+          <select id="detalheStatus" class="visually-hidden"></select>
+        </div>
+
+        <div class="detalhe-form">
+          <div class="detalhe-field detalhe-field-full">
+            <label>Cliente</label>
+            <div class="cliente-busca detalhe-cliente-busca">
+              <div class="cliente-busca-input">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="detalheClienteBusca" type="text" placeholder="Pesquisar por nome ou telefone" autocomplete="off">
+              </div>
+              <div id="detalheClienteResultados" class="cliente-resultados is-hidden"></div>
+              <div id="detalheClienteSelecionado" class="cliente-selecionado is-hidden"></div>
+              <select id="detalheClienteSelect" style="display:none;"></select>
+            </div>
+          </div>
+
+          <div class="detalhe-field">
+            <label>Telefone</label>
+            <input id="detalheTelefoneInput" type="text" readonly>
+          </div>
+
+          <div class="detalhe-field">
+            <label>Profissional</label>
+            <select id="detalheProfissionalSelect"></select>
+          </div>
+
+          <div class="detalhe-field detalhe-field-full">
+            <label>Serviços</label>
+            <div class="servico-adicionar detalhe-servico-adicionar">
+              <select id="detalheServicoSelect"></select>
+              <button type="button" class="btn-add-servico" id="detalheBtnAddServico">Adicionar</button>
+            </div>
+            <div id="detalheServicosSelecionados" class="servicos-selecionados"></div>
+          </div>
+
+          <div class="detalhe-field">
+            <label>Data</label>
+            <input id="detalheData" type="date">
+          </div>
+
+          <div class="detalhe-field">
+            <label>Horário</label>
+            <input id="detalheHora" type="time" step="60">
+          </div>
+        </div>
+
+        <div class="modal-agendamento-resumo detalhe-resumo">
+          <div class="resumo-item">
+            <span>Valor</span>
+            <strong>R$ <span id="detalheValorTotal">0</span></strong>
+          </div>
+          <div class="resumo-item">
+            <span>Duração</span>
+            <strong><span id="detalheDuracaoTotal">0</span> min</strong>
+          </div>
+          <div class="resumo-item" id="detalheHoraFimPreview"></div>
+          <div class="resumo-item">
+            <span id="detalheDisponibilidade" class="detalhe-disponibilidade" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="acoes-detalhes">
+          <button class="btn-confirmar" onclick="enviarWhatsApp('CONFIRMACAO')">
+            <i class="fa-brands fa-whatsapp"></i> Enviar confirmação
+          </button>
+
+          <button class="btn-lembrete" onclick="enviarWhatsApp('LEMBRETE')">
+            <i class="fa-brands fa-whatsapp"></i> Enviar lembrete
+          </button>
+        </div>
+      </div>
+
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button class="btn-excluir" onclick="excluirAgendamento()">
+            <i class="fa-solid fa-trash"></i> Excluir
+          </button>
+
+          <button id="btnCheckout" class="btn-checkout" style="display:none;">
+            <i class="fa-solid fa-cash-register"></i> Checkout
+          </button>
+        </div>
+
+        <button class="btn-salvar" onclick="salvarAgendamentoDetalhes()">
+          <i class="fa-solid fa-check"></i> Salvar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="{{ url_for('static', filename='js/agenda.js', v='20260326-doubleclick-open-1') }}"></script>
+
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="agenda-modal" id="modalClienteAgenda" aria-hidden="true">
+    <div class="agenda-modal__content" role="dialog" aria-modal="true" aria-labelledby="agendaClienteTitulo">
+      <div class="agenda-modal__header">
+        <h3 id="agendaClienteTitulo">Cadastro do Cliente</h3>
+        <button type="button" class="agenda-modal__close" id="fecharModalClienteAgenda" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="agenda-modal__body">
+        <div class="agenda-modal__row">
+          <span class="agenda-modal__label">Nome completo</span>
+          <strong id="agendaClienteNome">-</strong>
+        </div>
+        <div class="agenda-modal__row">
+          <span class="agenda-modal__label">Telefone</span>
+          <strong id="agendaClienteTelefone">-</strong>
+        </div>
+        <a id="agendaClienteWhatsapp" class="agenda-modal__whatsapp" href="#" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i> Enviar mensagem
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="agenda-mini-clientes-modal" id="agendaMiniClientesModal" aria-hidden="true">
+    <div class="agenda-mini-clientes-modal__backdrop" data-mini-clientes-close="1"></div>
+    <div class="agenda-mini-clientes-modal__content" role="dialog" aria-modal="true" aria-labelledby="agendaMiniClientesTitulo">
+      <div class="agenda-mini-clientes-modal__header">
+        <h3 id="agendaMiniClientesTitulo">Clientes da Semana</h3>
+        <button type="button" class="agenda-mini-clientes-modal__close" id="agendaMiniClientesFechar" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="agenda-mini-clientes-modal__periodo" id="agendaMiniClientesPeriodo">Semana atual</div>
+      <div class="agenda-mini-clientes-modal__lista" id="agendaMiniClientesLista"></div>
+    </div>
+  </div>
+
+  <div class="agenda-mini-clientes-modal" id="agendaKpiPreviewModal" aria-hidden="true">
+    <div class="agenda-mini-clientes-modal__backdrop" data-kpi-preview-close="1"></div>
+    <div class="agenda-mini-clientes-modal__content" role="dialog" aria-modal="true" aria-labelledby="agendaKpiPreviewTitulo">
+      <div class="agenda-mini-clientes-modal__header">
+        <h3 id="agendaKpiPreviewTitulo">Pré-visualização</h3>
+        <button type="button" class="agenda-mini-clientes-modal__close" id="agendaKpiPreviewFechar" aria-label="Fechar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="agenda-mini-clientes-modal__periodo" id="agendaKpiPreviewPeriodo">Período atual</div>
+      <div class="agenda-mini-clientes-modal__lista" id="agendaKpiPreviewLista"></div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260309-init-onboarding-4') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

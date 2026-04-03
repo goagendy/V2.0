@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css', v='20260324-solicitacoes-5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init_owner.css', v='20260331-command-hub-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Central de Comando</title>
+</head>
+
+<body class="menu-parity-init owner-init-page command-init-page" data-init-loader="{{ '1' if show_init_loader else '0' }}" data-no-back="1" data-show-onboarding="0">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Central de comando{% endset %}
+    {% set app_header_title_link = none %}
+    {% set app_header_show_search = false %}
+    {% set app_header_show_quick = false %}
+    {% set app_header_show_notifications = false %}
+    {% include '_app_header.html' %}
+
+    <main class="conteudo owner-hub">
+        <section class="owner-hub-shell">
+            <div class="owner-hub-hero">
+                <span class="owner-hub-hero__eyebrow">{{ command_mode_label or 'Central de comando' }}</span>
+                <h2>{{ command_heading or 'Central de comando' }}</h2>
+                <p>{{ command_description or 'Escolha o m&oacute;dulo certo para seguir com foco e clareza.' }}</p>
+            </div>
+
+            <section class="owner-hub-grid owner-hub-grid--{{ command_module_count or 0 }}" aria-label="M&oacute;dulos principais da central de comando">
+                {% for module in command_modules %}
+                <article class="owner-module-card owner-module-card--{{ module.tone }}{% if module.featured %} owner-module-card--featured{% endif %}{% if not module.available %} owner-module-card--disabled{% endif %}">
+                    {% if module.available and module.url %}
+                    <a href="{{ module.url }}" class="owner-module-card__panel">
+                    {% else %}
+                    <div class="owner-module-card__panel" aria-disabled="true">
+                    {% endif %}
+                        <div class="owner-module-card__top">
+                            <div class="owner-module-card__meta">
+                                <span class="owner-module-card__eyebrow">{{ module.eyebrow }}</span>
+                                {% if module.featured %}
+                                <span class="owner-module-card__priority">Foco executivo</span>
+                                {% elif not module.available %}
+                                <span class="owner-module-card__priority">Em breve</span>
+                                {% endif %}
+                            </div>
+                            <span class="owner-module-card__icon" aria-hidden="true">
+                                <i class="fa-solid {{ module.icon }}"></i>
+                            </span>
+                        </div>
+
+                        <div class="owner-module-card__body">
+                            <h3>{{ module.title }}</h3>
+                            <p>{{ module.description }}</p>
+                        </div>
+
+                        <div class="owner-module-card__footer">
+                            <span>{{ module.caption }}</span>
+                            <strong{% if not module.available %} class="is-muted"{% endif %}>
+                                {{ module.cta }}
+                                {% if module.available %}
+                                <i class="fa-solid fa-arrow-right"></i>
+                                {% endif %}
+                            </strong>
+                        </div>
+                    {% if module.available and module.url %}
+                    </a>
+                    {% else %}
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </section>
+
+            <p class="owner-hub-note">{{ command_note or 'Os m&oacute;dulos exibidos aqui seguem o acesso liberado para o seu perfil.' }}</p>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260324-solicitacoes-1') }}"></script>
+</body>
+
+</html>

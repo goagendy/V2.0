@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/despesas.css', v='20260323-despesas-modal-4') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Despesas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init header-shift-left">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Despesas{% endset %}
+{% include '_app_header.html' %}
+
+<main class="conteudo despesas-page">
+        <section class="despesa-grid">
+            <article class="painel-despesa">
+                <h2>Novo registro</h2>
+                <form id="formDespesa">
+                    <label>Descri&ccedil;&atilde;o</label>
+                    <input type="text" id="descricao" placeholder="Opcional">
+
+                    <label>Categoria</label>
+                    <input type="text" id="categoria" placeholder="Ex: Aluguel, Produtos, Energia">
+
+                    <label>Valor (R$)</label>
+                    <input type="number" id="valor" step="0.01" min="0" required>
+
+                    <label>Forma de pagamento</label>
+                    <select id="formaPagamento" required>
+                        <option value="">Selecione</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Cart&atilde;o de cr&eacute;dito">Cart&atilde;o de cr&eacute;dito</option>
+                        <option value="Cart&atilde;o de d&eacute;bito">Cart&atilde;o de d&eacute;bito</option>
+                        <option value="Transfer&ecirc;ncia">Transfer&ecirc;ncia</option>
+                        <option value="Boleto">Boleto</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+
+                    <label>Data</label>
+                    <input type="date" id="data" required>
+
+                    <button type="submit">Salvar despesa</button>
+                </form>
+            </article>
+
+            <article class="painel-despesa lista">
+                <div class="lista-topo">
+                    <h2>Despesas cadastradas</h2>
+                    <div class="filtro">
+                        <input type="date" id="filtroInicio">
+                        <input type="date" id="filtroFim">
+                        <button id="btnFiltrar">Filtrar</button>
+                    </div>
+                </div>
+                <div id="resumoDespesas" class="resumo">Total: R$ 0,00</div>
+                <div id="listaDespesas"></div>
+            </article>
+        </section>
+    </main>
+
+    <div class="modal" id="modalEditarDespesa" aria-hidden="true" style="display:none;">
+        <div class="modal__backdrop" data-despesa-edit-close="true"></div>
+        <div class="modal__content" role="dialog" aria-modal="true" aria-labelledby="modalEditarDespesaTitulo">
+            <div class="modal__header">
+                <h3 id="modalEditarDespesaTitulo">Editar despesa</h3>
+                <button type="button" class="modal__close" data-despesa-edit-close="true" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal__body">
+                <label>Descri&ccedil;&atilde;o</label>
+                <input type="text" id="editDescricao" placeholder="Opcional">
+
+                <label>Categoria</label>
+                <input type="text" id="editCategoria" placeholder="Ex: Aluguel, Produtos, Energia">
+
+                <label>Valor (R$)</label>
+                <input type="number" id="editValor" step="0.01" min="0">
+
+                <label>Forma de pagamento</label>
+                <select id="editFormaPagamento">
+                    <option value="">Selecione</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Pix">Pix</option>
+                    <option value="Cart&atilde;o de cr&eacute;dito">Cart&atilde;o de cr&eacute;dito</option>
+                    <option value="Cart&atilde;o de d&eacute;bito">Cart&atilde;o de d&eacute;bito</option>
+                    <option value="Transfer&ecirc;ncia">Transfer&ecirc;ncia</option>
+                    <option value="Boleto">Boleto</option>
+                    <option value="Outros">Outros</option>
+                </select>
+
+                <label>Data</label>
+                <input type="date" id="editData">
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="modal__btn cancel" data-despesa-edit-close="true">Cancelar</button>
+                <button type="button" class="modal__btn save" id="btnSalvarEdicaoDespesa">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="saving-overlay" id="savingOverlay" aria-hidden="true" style="display:none;">
+        <div class="saving-card" id="savingCard" role="status" aria-live="polite">
+            <div class="saving-spinner" id="savingSpinner" aria-hidden="true"></div>
+            <div class="saving-check" id="savingCheck" aria-hidden="true">✓</div>
+            <div class="saving-text" id="savingText">Salvando...</div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/despesas.js', v='20260323-despesas-saving-4') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Horários
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex • 08h às 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

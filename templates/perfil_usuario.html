@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil do Usuário</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css', v='20260305-perfil-responsive-system-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css', v='20260305-toast-mobile-fix-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+<body class="menu-parity-init perfil-usuario-page">
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+  {% set app_header_title_html %}Perfil do Usuário{% endset %}
+{% include '_app_header.html' %}
+
+<main class="conteudo perfil-page">
+      <section class="perfil-card">
+          <h2>Foto do perfil</h2>
+          <form class="perfil-foto-form" method="POST" action="{{ url_for('atualizar_foto_perfil') }}" enctype="multipart/form-data">
+              <div class="perfil-foto">
+                  {% if usuario.foto %}
+                  <img class="perfil-foto-img" src="{{ url_for('static', filename='uploads/usuarios/' + usuario.foto) }}" alt="Foto do perfil">
+                  {% else %}
+                  <div class="perfil-foto-placeholder">
+                      <i class="fa-solid fa-circle-user"></i>
+                  </div>
+                  {% endif %}
+                  <div class="perfil-foto-actions">
+                      <label class="perfil-foto-input">
+                          <input type="file" name="foto_usuario" accept="image/*" required>
+                          <span>Escolher foto</span>
+                      </label>
+                      <button type="submit" class="perfil-submit-btn" data-loading-text="Salvando foto...">Salvar foto</button>
+                  </div>
+              </div>
+          </form>
+      </section>
+
+      <section class="perfil-card">
+          <h2>Dados do usuário</h2>
+          <form class="perfil-form" method="POST" action="{{ url_for('atualizar_perfil_usuario') }}">
+              <div class="perfil-grid">
+                  <label>
+                      <span>Nome completo</span>
+                      <input type="text" name="nome" value="{{ usuario.nome or '' }}" required>
+                  </label>
+                  <label>
+                      <span>Email</span>
+                      <input type="email" name="email" value="{{ usuario.email or '' }}" required>
+                  </label>
+                  <label>
+                      <span>Telefone</span>
+                      <input type="text" name="numero" value="{{ usuario.numero or '' }}" required>
+                  </label>
+                  <label>
+                      <span>CPF</span>
+                      <input type="text" name="cpf" value="{{ usuario.cpf or '' }}">
+                  </label>
+                  <label>
+                      <span>Data de nascimento</span>
+                      <input type="date" name="data_nascimento" value="{{ usuario.data_nascimento or '' }}">
+                  </label>
+                  <label>
+                      <span>Endereço</span>
+                      <input type="text" name="endereco" value="{{ usuario.endereco or '' }}">
+                  </label>
+                  <label>
+                      <span>Número</span>
+                      <input type="text" name="numero_endereco" value="{{ usuario.numero_endereco or '' }}">
+                  </label>
+                  <label>
+                      <span>Bairro</span>
+                      <input type="text" name="bairro" value="{{ usuario.bairro or '' }}">
+                  </label>
+                  <label>
+                      <span>Cidade</span>
+                      <input type="text" name="cidade" value="{{ usuario.cidade or '' }}">
+                  </label>
+                  <label>
+                      <span>Estado</span>
+                      <input type="text" name="estado" value="{{ usuario.estado or '' }}">
+                  </label>
+                  <label>
+                      <span>CEP</span>
+                      <input type="text" name="cep" value="{{ usuario.cep or '' }}">
+                  </label>
+              </div>
+              <div class="perfil-actions">
+                  <button type="submit" class="perfil-submit-btn" data-loading-text="Salvando...">Salvar</button>
+              </div>
+          </form>
+      </section>
+  </main>
+
+  <button class="support-bubble" id="support-bubble" type="button" aria-label="Suporte">
+      <i class="fa-solid fa-headset"></i>
+      <span class="support-tooltip">Suporte</span>
+  </button>
+
+  <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+  <script src="{{ url_for('static', filename='js/perfil_usuario.js', v='20260305-perfil-save-loading-1') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento Online</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/agendamento_online.css', v='20260324-responsive-10') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+</head>
+<body class="dark" data-no-back="1"
+      data-empresa="{{ empresa }}"
+      data-whatsapp="{{ empresa_dados.telefone if empresa_dados and empresa_dados.telefone else '' }}"
+      data-cliente-id="{{ cliente_portal_id if cliente_portal else '' }}"
+      data-cliente-nome="{{ cliente_portal_nome if cliente_portal else '' }}"
+      data-cliente-portal="{{ '1' if cliente_portal else '' }}">
+    <main class="page">
+        {% if not empresa %}
+        <div class="alert">
+            Link inv&aacute;lido. Solicite o link correto para a empresa.
+        </div>
+        {% endif %}
+        <section class="agendamento-shell">
+            {% if cliente_portal %}
+            <a class="back-link" href="{{ url_for('cliente_portal_home', empresa=empresa) }}">
+            {% else %}
+            <a class="back-link" href="javascript:history.back()">
+            {% endif %}
+                <span class="back-icon"><i class="fa-solid fa-arrow-left"></i></span>
+                Voltar
+            </a>
+            <header class="hero">
+                <div class="hero-text hero-left">
+                    <span class="hero-tag">Agendamento online</span>
+                    <h1>Agende seu hor&aacute;rio sem sair de casa</h1>
+                    <p>Escolha o servi&ccedil;o, o profissional e o melhor hor&aacute;rio dispon&iacute;vel.</p>
+                </div>
+                <div class="hero-card">
+                    <h2 id="empresaNome">{{ empresa_dados.nome_fantasia if empresa_dados else empresa }}</h2>
+                    {% if empresa_dados %}
+                    <p><span class="empresa-icon"><i class="fa-solid fa-location-dot"></i></span>{{ empresa_dados.endereco }}, {{ empresa_dados.numero }} - {{ empresa_dados.bairro }}</p>
+                    <p>{{ empresa_dados.cidade }} / {{ empresa_dados.estado }}</p>
+                    <p><span class="empresa-icon"><i class="fa-solid fa-phone"></i></span>{{ empresa_dados.telefone }}</p>
+                    {% endif %}
+                </div>
+            </header>
+
+        <section class="card">
+            <h3>Preencha seus dados</h3>
+            <form id="formAgendamento">
+                <div class="grid">
+                    {% if cliente_portal %}
+                    <label>
+                        <span>Cliente</span>
+                        <input type="text" id="clienteNomeBusca" value="{{ cliente_portal_nome }}" readonly class="input-readonly">
+                        <small class="portal-note">Seus dados foram preenchidos automaticamente.</small>
+                    </label>
+                    {% else %}
+                    <label class="cliente-busca">
+                        <span>Nome completo</span>
+                        <input type="text" id="clienteNomeBusca" placeholder="Digite o nome completo" autocomplete="off" required>
+                        <div class="cliente-resultados" id="clienteResultados"></div>
+                        <div class="cliente-nao-encontrado" id="clienteNaoEncontrado">
+                            <p>Cliente n&atilde;o encontrado.</p>
+                            <a href="https://api.whatsapp.com/send?phone=5575999999999" target="_blank" rel="noopener" class="btn-whatsapp">
+                                <i class="fa-brands fa-whatsapp"></i> Falar com a Goagendy
+                            </a>
+                        </div>
+                    </label>
+                    {% endif %}
+                    <label>
+                        <span>Servi&ccedil;o</span>
+                        <select id="servicoSelect" required></select>
+                    </label>
+                    <label>
+                        <span>Profissional</span>
+                        <select id="profissionalSelect" required></select>
+                    </label>
+                    <label>
+                        <span>Data</span>
+                        <input type="date" id="dataSelect" required>
+                    </label>
+                </div>
+
+                <div class="horarios">
+                    <div class="horarios-header">
+                        <h4>Hor&aacute;rios dispon&iacute;veis</h4>
+                        <span id="horariosStatus">Selecione um servi&ccedil;o, profissional e data.</span>
+                    </div>
+                    <div class="horarios-grid" id="horariosGrid"></div>
+                </div>
+
+                <input type="hidden" id="clienteIdSelecionado" value="{{ cliente_portal_id if cliente_portal else '' }}">
+                <input type="hidden" id="horaSelecionada">
+
+                <div class="acoes">
+                    <button type="submit" id="btnAgendar">Confirmar agendamento</button>
+                    <span class="mensagem" id="mensagemAgendamento"></span>
+                </div>
+            </form>
+        </section>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/agendamento_online.js', v='20260324-acentos-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260319-dark-standard-1') }}"></script>
+</body>
+</html>
+
+

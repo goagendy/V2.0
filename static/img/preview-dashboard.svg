@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-label="Preview Dashboard">
+  <defs>
+    <linearGradient id="bgD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161a34"/>
+      <stop offset="1" stop-color="#080b1a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bgD)"/>
+  <rect x="34" y="34" width="1132" height="632" rx="20" fill="#232a4f" stroke="#5f6fb0"/>
+  <rect x="72" y="78" width="1056" height="66" rx="12" fill="#2c3565"/>
+  <text x="102" y="119" fill="#edf2ff" font-family="Arial, sans-serif" font-size="28" font-weight="700">Dashboard</text>
+  <g fill="#33407a">
+    <rect x="72" y="170" width="246" height="138" rx="14"/>
+    <rect x="342" y="170" width="246" height="138" rx="14"/>
+    <rect x="612" y="170" width="246" height="138" rx="14"/>
+    <rect x="882" y="170" width="246" height="138" rx="14"/>
+  </g>
+  <rect x="72" y="332" width="520" height="296" rx="14" fill="#25305c"/>
+  <rect x="616" y="332" width="512" height="296" rx="14" fill="#1f2749"/>
+  <g fill="#f5b55a">
+    <rect x="106" y="542" width="56" height="54" rx="8"/>
+    <rect x="178" y="512" width="56" height="84" rx="8"/>
+    <rect x="250" y="470" width="56" height="126" rx="8"/>
+    <rect x="322" y="520" width="56" height="76" rx="8"/>
+    <rect x="394" y="446" width="56" height="150" rx="8"/>
+    <rect x="466" y="494" width="56" height="102" rx="8"/>
+  </g>
+  <g fill="#9db1ef">
+    <rect x="648" y="366" width="448" height="22" rx="10"/>
+    <rect x="648" y="406" width="382" height="22" rx="10"/>
+    <rect x="648" y="446" width="420" height="22" rx="10"/>
+    <rect x="648" y="486" width="360" height="22" rx="10"/>
+    <rect x="648" y="526" width="404" height="22" rx="10"/>
+  </g>
+</svg>

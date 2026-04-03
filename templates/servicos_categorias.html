@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Categorias de Serviço</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/servicos_categorias.css', v='20260316-categorias-modal-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <style>
+        .categorias-main {
+            max-width: 1100px;
+            margin: 28px auto 56px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+        .categoria-card {
+            background: #ffffffd9;
+            border: 1px solid rgba(2, 8, 63, 0.2);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 14px 30px rgba(2, 8, 63, 0.1);
+        }
+        .categoria-lista { display: grid; gap: 10px; }
+        .categoria-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 12px;
+            border: 1px solid rgba(2, 8, 63, 0.18);
+            border-radius: 12px;
+            background: #fff;
+            padding: 12px 14px;
+        }
+        .categoria-meta {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .categoria-servicos {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .categoria-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            z-index: 100000;
+        }
+        .categoria-modal.is-open { display: block; }
+        .categoria-modal__backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+        }
+        .categoria-modal__content {
+            position: relative;
+            width: min(420px, calc(100% - 32px));
+            margin: 10vh auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(2, 8, 63, 0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            display: grid;
+            gap: 12px;
+        }
+        .categoria-modal__content h3 {
+            color: #22243a;
+            margin: 0 0 6px 0;
+        }
+        .categoria-modal__servico {
+            color: #4f5a73;
+            font-size: 14px;
+            margin: 0;
+        }
+        .categoria-modal__label {
+            font-size: 13px;
+            color: #5b6475;
+        }
+        .categoria-modal select {
+            width: 100%;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid rgba(2, 8, 63, 0.24);
+            padding: 0 10px;
+            font-size: 14px;
+        }
+        .categoria-modal__actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .categoria-modal__btn {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .categoria-modal__btn--ghost {
+            background: #f2f4f8;
+            color: #33405f;
+            border-color: #d7dbe7;
+        }
+        .categoria-modal__btn--primary {
+            background: linear-gradient(135deg, #02083f, #22243a);
+            color: #fff;
+        }
+        .servicos-categorias-title {
+            white-space: nowrap;
+            max-width: none;
+        }
+        header h1.servicos-categorias-title {
+            max-width: none !important;
+            white-space: nowrap;
+        }
+        @media (max-width: 860px) {
+            .categorias-main { grid-template-columns: 1fr; }
+            .categoria-item { grid-template-columns: 1fr; }
+            .categoria-meta { justify-content: space-between; }
+        }
+    </style>
+</head>
+<body class="menu-parity-init header-shift-left">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+    {% set app_header_title_html %}Categorias de Serviço{% endset %}
+{% set app_header_title_class = 'servicos-categorias-title' %}
+{% include '_app_header.html' %}
+
+<main class="categorias-main">
+        <section class="categoria-card">
+            <h2>Nova categoria</h2>
+            <form method="post" class="categoria-form">
+                <input type="text" name="nome" maxlength="60" placeholder="Ex: Estética Facial" required>
+                <button type="submit">
+                    <i class="fa-solid fa-plus"></i> Adicionar
+                </button>
+            </form>
+            <p class="categoria-dica">Use categorias para organizar e localizar serviços mais rápido.</p>
+        </section>
+
+        <section class="categoria-card">
+            <h2>Categorias cadastradas</h2>
+            {% if categorias %}
+            <div class="categoria-lista">
+                {% for categoria in categorias %}
+                <article class="categoria-item" data-categoria-drop="{{ categoria.id }}">
+                    <form method="post" action="{{ url_for('editar_servico_categoria', id=categoria.id) }}" class="form-editar-categoria">
+                        <input type="text" name="nome" value="{{ categoria.nome }}" maxlength="60" required aria-label="Nome da categoria">
+                        <button type="submit" class="btn-salvar-categoria" title="Salvar nome">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </form>
+
+                    <div class="categoria-meta">
+                        <p>{{ categoria.total_servicos }} serviço(s) vinculado(s)</p>
+                        <form method="post" action="{{ url_for('excluir_servico_categoria', id=categoria.id) }}" class="form-excluir-categoria">
+                            <button type="submit" class="btn-excluir-categoria">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% if categoria.servicos_lista %}
+                    <div class="categoria-servicos">
+                        {% for servico_item in categoria.servicos_lista.split('||') %}
+                        {% if servico_item %}
+                        {% set partes = servico_item.split('::', 1) %}
+                        {% set servico_id = partes[0] %}
+                        {% set servico_nome = partes[1] if partes|length > 1 else servico_item %}
+                        <button
+                            type="button"
+                            class="categoria-servico-chip"
+                            data-servico-id="{{ servico_id }}"
+                            data-servico-nome="{{ servico_nome }}"
+                            data-categoria-id="{{ categoria.id }}"
+                            title="Mover serviço de categoria"
+                            draggable="true"
+                        >{{ servico_nome }}</button>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="categoria-servicos-vazio">Sem serviços nesta categoria.</div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="categoria-vazia">Nenhuma categoria cadastrada ainda.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/servicos_categorias.js', v='20260316-categorias-drag-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260320-theme-pink-global-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+
+    <div id="categoriaModal" class="categoria-modal" aria-hidden="true">
+        <div class="categoria-modal__backdrop" data-categoria-modal-close="1"></div>
+        <div class="categoria-modal__content" role="dialog" aria-modal="true" aria-labelledby="categoriaModalTitle">
+            <h3 id="categoriaModalTitle">Mover serviço</h3>
+            <p id="categoriaModalServico" class="categoria-modal__servico"></p>
+            <label for="categoriaModalSelect" class="categoria-modal__label">Categoria</label>
+            <form id="categoriaModalForm" method="post">
+                <select id="categoriaModalSelect" name="categoria_id">
+                    <option value="">Sem categoria</option>
+                    {% for cat in categorias %}
+                    <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                    {% endfor %}
+                </select>
+                <div class="categoria-modal__actions">
+                    <button type="button" class="categoria-modal__btn categoria-modal__btn--ghost" data-categoria-modal-close="1">Cancelar</button>
+                    <button type="submit" class="categoria-modal__btn categoria-modal__btn--primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+        <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+        <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="confirm-modal__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmTitle">Confirmar ação</h3>
+            <p id="confirmMessage">Tem certeza?</p>
+            <div class="confirm-modal__actions">
+                <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+                <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

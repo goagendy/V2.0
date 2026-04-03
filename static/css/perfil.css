@@ -1,0 +1,299 @@
+.perfil-page {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+}
+
+.perfil-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(246, 249, 255, 0.88) 100%);
+    border: 1px solid rgba(2, 8, 63, 0.28);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 28px rgba(10, 20, 58, 0.1);
+    backdrop-filter: blur(4px);
+}
+
+.perfil-card h2 {
+    margin: 0 0 14px;
+    color: #1e274a;
+    font-size: 34px;
+    line-height: 1.1;
+}
+
+.perfil-form {
+    display: grid;
+    gap: 14px;
+}
+
+.perfil-foto {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.perfil-foto-img,
+.perfil-foto-placeholder {
+    width: 134px;
+    height: 134px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+
+.perfil-foto-img {
+    object-fit: cover;
+    border: 2px solid rgba(2, 8, 63, 0.35);
+    background: #fff;
+    box-shadow: 0 8px 16px rgba(2, 8, 63, 0.14);
+}
+
+.perfil-foto-placeholder {
+    border: 2px dashed rgba(2, 8, 63, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #02083f;
+    background: linear-gradient(180deg, #ffffff, #eef2ff);
+    font-size: 54px;
+}
+
+.perfil-foto-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.perfil-foto-input input {
+    display: none;
+}
+
+.perfil-foto-input span,
+.perfil-submit-btn {
+    min-height: 40px;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.18s ease, filter 0.2s ease, box-shadow 0.2s ease, opacity 0.18s ease;
+}
+
+.perfil-foto-input span {
+    border: 1px solid rgba(2, 8, 63, 0.35);
+    color: #142560;
+    background: linear-gradient(180deg, #ffffff 0%, #edf2ff 100%);
+    cursor: pointer;
+}
+
+.perfil-submit-btn {
+    border: 1px solid #02083f;
+    background: linear-gradient(145deg, #0f1b63, #02083f);
+    color: #fff;
+    cursor: pointer;
+    min-width: 132px;
+    position: relative;
+    box-shadow: 0 8px 18px rgba(2, 8, 63, 0.22);
+}
+
+.perfil-foto-input span:hover,
+.perfil-submit-btn:hover {
+    filter: brightness(1.06);
+}
+
+.perfil-submit-btn:active,
+.perfil-foto-input span:active {
+    transform: translateY(1px);
+}
+
+.perfil-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.perfil-grid label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: #4a5170;
+    font-weight: 600;
+}
+
+.perfil-grid input {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid rgba(2, 8, 63, 0.2);
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f7ff 100%);
+    color: #1f2745;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.perfil-grid input:focus {
+    border-color: rgba(25, 62, 173, 0.5);
+    box-shadow: 0 0 0 3px rgba(30, 77, 216, 0.16);
+    background: #fff;
+}
+
+.perfil-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+.perfil-submit-btn.is-loading {
+    opacity: 0.92;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.perfil-submit-btn.is-loading::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    border-top-color: #ffffff;
+    animation: perfilBtnSpin .7s linear infinite;
+}
+
+@keyframes perfilBtnSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+body.dark .perfil-card {
+    background: linear-gradient(180deg, #1c2548 0%, #18203f 100%);
+    border-color: rgba(116, 140, 219, 0.35);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+}
+
+body.dark .perfil-card h2,
+body.dark .perfil-grid label {
+    color: #dce5ff;
+}
+
+body.dark .perfil-grid input {
+    background: linear-gradient(180deg, #24305a 0%, #1f294f 100%);
+    border-color: rgba(123, 151, 240, 0.34);
+    color: #eef3ff;
+}
+
+body.dark .perfil-foto-input span {
+    background: linear-gradient(180deg, #25325f 0%, #1f2a52 100%);
+    border-color: rgba(123, 151, 240, 0.36);
+    color: #e8efff;
+}
+
+body.pink .perfil-card {
+    background: linear-gradient(180deg, #fff7fb 0%, #ffeef7 100%);
+    border-color: rgba(136, 42, 97, 0.24);
+}
+
+body.pink .perfil-card h2 {
+    color: #7a2f5f;
+}
+
+body.pink .perfil-grid label {
+    color: #7f3a66;
+}
+
+body.pink .perfil-grid input {
+    background: linear-gradient(180deg, #ffffff 0%, #fff4fa 100%);
+    border-color: rgba(136, 42, 97, 0.26);
+    color: #59284a;
+}
+
+body.pink .perfil-foto-input span {
+    background: linear-gradient(180deg, #fff8fc 0%, #ffeaf3 100%);
+    border-color: rgba(136, 42, 97, 0.26);
+    color: #7a2f5f;
+}
+
+body.pink .perfil-submit-btn {
+    background: linear-gradient(145deg, #a94276, #7a2f5f);
+    border-color: #7a2f5f;
+}
+
+@media (max-width: 1200px) {
+    .perfil-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .perfil-page {
+        gap: 12px;
+    }
+
+    .perfil-card {
+        padding: 16px;
+    }
+
+    .perfil-card h2 {
+        font-size: 32px;
+    }
+
+    .perfil-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .perfil-page {
+        gap: 10px;
+    }
+
+    .perfil-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .perfil-card h2 {
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .perfil-foto {
+        align-items: flex-start;
+    }
+
+    .perfil-foto-img,
+    .perfil-foto-placeholder {
+        width: 112px;
+        height: 112px;
+        font-size: 46px;
+    }
+
+    .perfil-foto-actions {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .perfil-foto-input span,
+    .perfil-submit-btn {
+        width: 100%;
+    }
+
+    .perfil-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .perfil-actions {
+        justify-content: stretch;
+    }
+
+    .perfil-actions .perfil-submit-btn {
+        width: 100%;
+    }
+}

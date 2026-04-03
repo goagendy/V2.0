@@ -1,0 +1,870 @@
+{% set app_header_title = app_header_title | default('') %}
+{% set app_header_title_html = app_header_title_html | default('') %}
+{% set app_header_title_class = app_header_title_class | default('') %}
+{% set command_home_enabled_flag = command_home_enabled | default(false) %}
+{% set command_home_href = command_home_url if command_home_url is defined and command_home_url else url_for('init', view='principal') %}
+{% set command_home_is_operational_init = command_home_enabled_flag and request is defined and request.endpoint == 'init' and ((request.args.get('view') or '').strip().lower() == 'principal') %}
+{% set command_header_compact = command_header_compact if command_header_compact is defined else (command_home_enabled_flag and request is defined and (
+    (request.endpoint == 'init' and ((request.args.get('view') or '').strip().lower() != 'principal'))
+    or request.endpoint in ['admin_controle_vendas', 'admin_controle_marketing', 'admin_controle_suporte', 'admin_controle_dashboard', 'admin_controle_desenvolvedor']
+)) %}
+{% set app_header_title_link = app_header_title_link if app_header_title_link is defined else url_for('init') %}
+{% if command_home_enabled_flag and (command_home_is_operational_init or app_header_title_link is not none) %}
+{% set app_header_title_link = command_home_href %}
+{% endif %}
+{% set app_header_back_force_fallback = app_header_back_force_fallback | default(false) %}
+{% if app_header_endpoint in app_header_force_back_endpoints %}
+{% set app_header_back_force_fallback = true %}
+{% endif %}
+{% if command_home_enabled_flag and (command_home_is_operational_init or (request is defined and request.endpoint != 'init')) %}
+{% set app_header_back_force_fallback = true %}
+{% endif %}
+{% set app_header_show_back = app_header_show_back if app_header_show_back is defined else (app_header_title_link is not none) %}
+{% set header_workspace_data = header_workspace if header_workspace is defined else {} %}
+{% set header_menu_badges_data = header_menu_badges if header_menu_badges is defined else {} %}
+{% set header_badge_notificacoes = header_menu_badges_data.notificacoes | default(0) %}
+{% set app_header_show_workspace = app_header_show_workspace if app_header_show_workspace is defined else header_workspace_data.nome %}
+{% if command_header_compact %}
+{% set app_header_show_search = false %}
+{% set app_header_show_quick = false %}
+{% set app_header_show_notifications = false %}
+{% endif %}
+{% set app_header_show_search = app_header_show_search if app_header_show_search is defined else true %}
+{% set app_header_show_quick = app_header_show_quick if app_header_show_quick is defined else true %}
+{% set app_header_show_notifications = app_header_show_notifications if app_header_show_notifications is defined else true %}
+{% set app_header_show_profile = app_header_show_profile if app_header_show_profile is defined else true %}
+<style>
+@media (max-width: 768px) {
+    .app-header__search-input-wrap input,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+body.menu-parity-init .init-header__title,
+body.agenda-page .init-header__title,
+body[data-no-back="1"] .init-header__title {
+    line-height: 1.22 !important;
+    padding-block: 0.08em !important;
+}
+
+body .app-header .init-header__left {
+    min-width: max-content !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+}
+
+body .app-header .init-header__left .app-header__nav-cluster {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    min-width: max-content !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    position: relative !important;
+}
+
+body .app-header .init-header__left .app-header__nav-cluster > .app-header__back,
+body .app-header .init-header__left .app-header__nav-cluster > .botao-menu {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    vertical-align: middle !important;
+}
+
+@media (max-width: 640px) {
+    body .app-header .init-header__left .app-header__nav-cluster {
+        gap: 8px !important;
+    }
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) {
+    --sidebar-shell-bg: linear-gradient(180deg, rgba(18, 26, 43, 0.985) 0%, rgba(10, 16, 29, 0.99) 100%);
+    --sidebar-shell-border: rgba(148, 163, 184, 0.18);
+    --sidebar-shell-shadow: rgba(2, 6, 23, 0.5);
+    --sidebar-shell-glow: rgba(59, 130, 246, 0.16);
+    --sidebar-overlay: rgba(2, 6, 23, 0.42);
+    --sidebar-heading: rgba(203, 213, 225, 0.56);
+    --sidebar-heading-line: rgba(148, 163, 184, 0.14);
+    --sidebar-toggle-hover: rgba(255, 255, 255, 0.06);
+    --sidebar-item-text: rgba(241, 245, 249, 0.94);
+    --sidebar-item-muted: rgba(191, 219, 254, 0.8);
+    --sidebar-item-hover: rgba(255, 255, 255, 0.07);
+    --sidebar-item-hover-ring: rgba(255, 255, 255, 0.05);
+    --sidebar-item-active: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(96, 165, 250, 0.18) 100%);
+    --sidebar-item-active-text: #f8fbff;
+    --sidebar-item-ring: rgba(147, 197, 253, 0.22);
+    --sidebar-item-shadow: 0 14px 28px -22px rgba(96, 165, 250, 0.9);
+    --sidebar-marker: #93c5fd;
+    --sidebar-marker-soft: rgba(147, 197, 253, 0.18);
+    --sidebar-icon-bg: rgba(255, 255, 255, 0.04);
+    --sidebar-icon-color: rgba(226, 232, 240, 0.72);
+    --sidebar-icon-hover-bg: rgba(255, 255, 255, 0.08);
+    --sidebar-icon-hover-color: rgba(241, 245, 249, 0.92);
+    --sidebar-icon-active-bg: rgba(147, 197, 253, 0.16);
+    --sidebar-icon-active-color: #dbeafe;
+    --sidebar-badge-bg: rgba(255, 255, 255, 0.06);
+    --sidebar-badge-border: rgba(148, 163, 184, 0.18);
+    --sidebar-badge-text: rgba(241, 245, 249, 0.88);
+}
+
+body.dark:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) {
+    --sidebar-shell-bg: linear-gradient(180deg, rgba(13, 18, 35, 0.99) 0%, rgba(7, 11, 23, 0.995) 100%);
+    --sidebar-shell-border: rgba(100, 116, 139, 0.2);
+    --sidebar-shell-shadow: rgba(2, 6, 23, 0.62);
+    --sidebar-shell-glow: rgba(96, 165, 250, 0.16);
+    --sidebar-overlay: rgba(2, 6, 23, 0.5);
+    --sidebar-heading: rgba(165, 180, 252, 0.54);
+    --sidebar-heading-line: rgba(100, 116, 139, 0.16);
+    --sidebar-item-text: rgba(226, 232, 240, 0.94);
+    --sidebar-item-muted: rgba(191, 219, 254, 0.82);
+    --sidebar-item-hover: rgba(37, 50, 84, 0.78);
+    --sidebar-item-hover-ring: rgba(96, 165, 250, 0.08);
+    --sidebar-item-active: linear-gradient(180deg, rgba(67, 94, 163, 0.44) 0%, rgba(42, 57, 105, 0.7) 100%);
+    --sidebar-item-active-text: #eef4ff;
+    --sidebar-item-ring: rgba(96, 165, 250, 0.18);
+    --sidebar-item-shadow: 0 16px 30px -24px rgba(96, 165, 250, 0.95);
+    --sidebar-marker-soft: rgba(96, 165, 250, 0.2);
+    --sidebar-icon-bg: rgba(255, 255, 255, 0.045);
+    --sidebar-icon-hover-bg: rgba(67, 94, 163, 0.32);
+    --sidebar-icon-active-bg: rgba(96, 165, 250, 0.18);
+    --sidebar-badge-bg: rgba(255, 255, 255, 0.045);
+}
+
+body.pink:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) {
+    --sidebar-shell-bg: linear-gradient(180deg, rgba(255, 249, 252, 0.985) 0%, rgba(245, 235, 241, 0.99) 100%);
+    --sidebar-shell-border: rgba(205, 147, 175, 0.24);
+    --sidebar-shell-shadow: rgba(140, 68, 101, 0.18);
+    --sidebar-shell-glow: rgba(232, 173, 198, 0.34);
+    --sidebar-overlay: rgba(91, 48, 72, 0.16);
+    --sidebar-heading: rgba(121, 60, 88, 0.54);
+    --sidebar-heading-line: rgba(205, 147, 175, 0.2);
+    --sidebar-toggle-hover: rgba(255, 255, 255, 0.68);
+    --sidebar-item-text: #5d3148;
+    --sidebar-item-muted: rgba(121, 60, 88, 0.78);
+    --sidebar-item-hover: rgba(255, 255, 255, 0.7);
+    --sidebar-item-hover-ring: rgba(198, 119, 156, 0.12);
+    --sidebar-item-active: linear-gradient(180deg, rgba(245, 224, 234, 0.98) 0%, rgba(232, 187, 208, 0.98) 100%);
+    --sidebar-item-active-text: #5a2f45;
+    --sidebar-item-ring: rgba(198, 119, 156, 0.22);
+    --sidebar-item-shadow: 0 16px 28px -24px rgba(198, 119, 156, 0.7);
+    --sidebar-marker: #c56b92;
+    --sidebar-marker-soft: rgba(197, 107, 146, 0.16);
+    --sidebar-icon-bg: rgba(255, 255, 255, 0.58);
+    --sidebar-icon-color: rgba(125, 61, 92, 0.7);
+    --sidebar-icon-hover-bg: rgba(255, 255, 255, 0.84);
+    --sidebar-icon-hover-color: #7b3d5d;
+    --sidebar-icon-active-bg: rgba(205, 120, 157, 0.16);
+    --sidebar-icon-active-color: #7b3d5d;
+    --sidebar-badge-bg: rgba(255, 255, 255, 0.8);
+    --sidebar-badge-border: rgba(198, 119, 156, 0.18);
+    --sidebar-badge-text: #8c4a69;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .background {
+    background: var(--sidebar-overlay) !important;
+    backdrop-filter: blur(4px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(4px) saturate(120%) !important;
+    transition: opacity 0.2s ease, visibility 0.2s ease !important;
+    overscroll-behavior: none !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: min(320px, calc(100vw - 18px)) !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    background: var(--sidebar-shell-bg) !important;
+    border-right: 1px solid var(--sidebar-shell-border) !important;
+    box-shadow:
+        0 28px 64px var(--sidebar-shell-shadow),
+        18px 0 38px -34px rgba(15, 23, 42, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 1px 0 rgba(255, 255, 255, 0.04) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.02) !important;
+    backdrop-filter: blur(18px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(120%) !important;
+    transform: translateX(calc(-100% - 18px)) !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral::-webkit-scrollbar {
+    width: 8px;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.28);
+    border-radius: 999px;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at top left, var(--sidebar-shell-glow) 0%, transparent 32%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 18%),
+        linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.018) 100%);
+    pointer-events: none;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral.ativo {
+    transform: translateX(0) !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-accordion.menu-accordion {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0 !important;
+    padding: 80px 14px 18px !important;
+    display: grid;
+    gap: 6px;
+    background: transparent !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-accordion.menu-accordion > .menu-group,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-accordion.menu-accordion > .menu-group:hover {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-accordion.menu-accordion > .menu-group + .menu-group {
+    margin-top: 6px;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-accordion.menu-accordion > .menu-group + .menu-group .menu-group__header {
+    padding-top: 10px;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__header {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 7px 10px 3px;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__title {
+    grid-column: 2;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 10px !important;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sidebar-heading) !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__title::after {
+    content: "";
+    flex: 1 1 auto;
+    min-width: 12px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sidebar-heading-line), transparent);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group.has-active .menu-group__title {
+    color: var(--sidebar-item-muted) !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__toggle {
+    grid-column: 3;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent !important;
+    color: var(--sidebar-heading) !important;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__toggle:hover,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__toggle:focus-visible {
+    background: var(--sidebar-toggle-hover) !important;
+    border-color: var(--sidebar-heading-line);
+    color: var(--sidebar-item-text) !important;
+    outline: none;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__arrow {
+    font-size: 10px;
+    line-height: 1;
+    color: inherit;
+    transition: transform 0.22s ease;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group.is-open .menu-group__arrow {
+    transform: rotate(180deg);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu-shell {
+    display: grid;
+    grid-template-rows: 0fr;
+    background: transparent !important;
+    transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-group.is-open .menu-submenu-shell {
+    grid-template-rows: 1fr;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu {
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    gap: 4px;
+    padding: 2px 0 1px 4px;
+    background: transparent !important;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.16s ease, transform 0.2s ease;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-group.is-open .menu-submenu {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 40px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: transparent !important;
+    color: var(--sidebar-item-text) !important;
+    text-decoration: none;
+    font-size: 13.75px !important;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    width: 3px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--sidebar-marker);
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.72);
+    box-shadow: 0 0 0 0 var(--sidebar-marker-soft);
+    transition: opacity 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:hover,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:focus-visible {
+    background: var(--sidebar-item-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--sidebar-item-hover-ring);
+    outline: none;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a.is-active {
+    background: var(--sidebar-item-active) !important;
+    color: var(--sidebar-item-active-text) !important;
+    box-shadow:
+        inset 0 0 0 1px var(--sidebar-item-ring),
+        var(--sidebar-item-shadow);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a.is-active::before {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+    box-shadow: 0 0 0 5px var(--sidebar-marker-soft);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-link__icon {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--sidebar-icon-bg);
+    color: var(--sidebar-icon-color) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a .menu-link__icon i {
+    width: auto;
+    color: inherit !important;
+    font-size: 11.5px;
+    line-height: 1;
+    text-align: center;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:hover .menu-link__icon,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:focus-visible .menu-link__icon {
+    background: var(--sidebar-icon-hover-bg);
+    color: var(--sidebar-icon-hover-color) !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a.is-active .menu-link__icon {
+    background: var(--sidebar-icon-active-bg);
+    color: var(--sidebar-icon-active-color) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-link__label {
+    min-width: 0;
+    color: inherit !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-link__badge {
+    justify-self: end;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sidebar-badge-bg) !important;
+    color: var(--sidebar-badge-text) !important;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    border: 1px solid var(--sidebar-badge-border);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral .menu-accordion {
+    background: transparent !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:hover,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:focus-visible,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a.is-active {
+    color: var(--sidebar-item-text) !important;
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:hover,
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a:focus-visible {
+    background: var(--sidebar-item-hover) !important;
+    box-shadow: inset 0 0 0 1px var(--sidebar-item-hover-ring);
+}
+
+body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a.is-active {
+    background: var(--sidebar-item-active) !important;
+    color: var(--sidebar-item-active-text) !important;
+    font-weight: 700;
+    box-shadow:
+        inset 0 0 0 1px var(--sidebar-item-ring),
+        var(--sidebar-item-shadow);
+}
+
+@media (max-width: 640px) {
+    body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral {
+        width: min(306px, calc(100vw - 14px)) !important;
+    }
+
+    body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-accordion.menu-accordion {
+        padding: 74px 12px 16px !important;
+        gap: 6px;
+    }
+
+    body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-group__header {
+        padding: 6px 9px 3px;
+    }
+
+    body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-submenu {
+        padding-left: 3px;
+    }
+
+    body:is(.menu-parity-init, .agenda-page, [data-no-back="1"]) .menu-lateral.menu-lateral .menu-submenu.menu-submenu a {
+        min-height: 38px;
+        padding: 7px 9px;
+        font-size: 13.25px !important;
+    }
+}
+</style>
+{% if command_home_enabled_flag and (command_home_is_operational_init or (request is defined and request.endpoint != 'init')) %}
+{% set app_header_back_href = command_home_href %}
+{% elif app_header_back_href is not defined %}
+{% set app_header_endpoint = request.endpoint if request is defined else '' %}
+{% set app_header_init_principal = url_for('init', view='principal') %}
+{% set app_header_force_back_endpoints = [
+    'clientes',
+    'addcliente',
+    'editar_cliente',
+    'cliente_perfil',
+    'servicos',
+    'servicos_novo',
+    'servicos_meus',
+    'servicos_categorias',
+    'editar_servico',
+    'checkout',
+    'crm',
+    'relatorios',
+    'despesas',
+    'dashboard',
+    'configuracao',
+    'config_horarios',
+    'config_status',
+    'config_notificacoes',
+    'config_empresa',
+    'config_empresa_acesso',
+    'config_usuarios',
+    'config_comissoes',
+    'config_comissoes_acesso',
+    'config_profissionais',
+    'perfil_usuario',
+    'notificacoes_centro_page',
+    'tutorial',
+    'agenda',
+] %}
+{% set app_header_back_map = {
+    'clientes': app_header_init_principal,
+    'servicos': app_header_init_principal,
+    'checkout': app_header_init_principal,
+    'crm': app_header_init_principal,
+    'relatorios': app_header_init_principal,
+    'despesas': app_header_init_principal,
+    'dashboard': app_header_init_principal,
+    'agenda': app_header_init_principal,
+    'configuracao': app_header_init_principal,
+    'config_empresa_acesso': app_header_init_principal,
+    'notificacoes_centro_page': app_header_init_principal,
+    'tutorial': app_header_init_principal,
+    'addcliente': app_header_init_principal,
+    'editar_cliente': app_header_init_principal,
+    'cliente_perfil': app_header_init_principal,
+    'servicos_novo': app_header_init_principal,
+    'servicos_meus': app_header_init_principal,
+    'servicos_categorias': app_header_init_principal,
+    'editar_servico': app_header_init_principal,
+    'config_horarios': app_header_init_principal,
+    'config_status': app_header_init_principal,
+    'config_notificacoes': app_header_init_principal,
+    'config_empresa': app_header_init_principal,
+    'config_usuarios': app_header_init_principal,
+    'config_comissoes': app_header_init_principal,
+    'config_comissoes_acesso': app_header_init_principal,
+    'config_profissionais': app_header_init_principal,
+    'perfil_usuario': app_header_init_principal,
+    'admin_controle': url_for('configuracao'),
+    'admin_controle_dashboard': url_for('admin_controle'),
+    'admin_controle_suporte': url_for('admin_controle')
+} %}
+{% set app_header_back_href = app_header_back_map.get(app_header_endpoint, app_header_title_link if app_header_title_link else url_for('init')) %}
+{% endif %}
+<header class="init-header app-header{% if app_header_show_back %} app-header--with-back{% endif %}">
+    <div
+        class="init-header__left"
+        style="display:flex !important; align-items:center !important; justify-content:flex-start !important; gap:10px !important; min-width:max-content !important; width:auto !important; flex-wrap:nowrap !important; flex:0 0 auto !important;">
+        <div
+            class="app-header__nav-cluster"
+            style="display:inline-flex !important; align-items:center !important; justify-content:flex-start !important; gap:10px !important; min-width:max-content !important; width:auto !important; flex-wrap:nowrap !important; position:relative !important;">
+            {% if app_header_show_back %}
+            <a
+                class="app-header__back"
+                href="{{ app_header_back_href }}"
+                data-app-back
+                data-no-transition="1"
+                data-fallback-url="{{ app_header_back_href }}"
+                data-back-force-fallback="{{ '1' if app_header_back_force_fallback else '0' }}"
+                style="position:static !important; inset:auto !important; top:auto !important; right:auto !important; bottom:auto !important; left:auto !important; transform:none !important; margin:0 !important; display:inline-flex !important; flex:0 0 auto !important; vertical-align:middle !important;"
+                aria-label="Voltar"
+                title="Voltar">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            {% endif %}
+            <button
+                class="botao-menu"
+                id="btnMenu"
+                type="button"
+                style="position:static !important; inset:auto !important; top:auto !important; right:auto !important; bottom:auto !important; left:auto !important; transform:none !important; margin:0 !important; display:inline-flex !important; flex:0 0 auto !important; vertical-align:middle !important;"
+                aria-label="Abrir menu de navegacao">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="init-header__center">
+        <div class="app-header__title-block">
+            {% if app_header_title_link %}
+            <a class="init-header__title-link header-title-link" href="{{ app_header_title_link }}">
+                <h1 class="init-header__title{% if app_header_title_class %} {{ app_header_title_class }}{% endif %}">{% if app_header_title_html %}{{ app_header_title_html | safe }}{% else %}{{ app_header_title }}{% endif %}</h1>
+            </a>
+            {% else %}
+            <h1 class="init-header__title{% if app_header_title_class %} {{ app_header_title_class }}{% endif %}">{% if app_header_title_html %}{{ app_header_title_html | safe }}{% else %}{{ app_header_title }}{% endif %}</h1>
+            {% endif %}
+        </div>
+    </div>
+
+    <nav class="menu-lateral" id="menuLateral" aria-label="Navegacao principal" aria-hidden="true">
+        {% include '_app_sidebar_menu.html' %}
+    </nav>
+
+    <div class="init-header__right internal-header-right">
+        {% if app_header_show_workspace and header_workspace_data.nome %}
+        <div class="app-header__workspace-chip" title="{{ header_workspace_data.nome }}">
+            <span class="app-header__workspace-mark" aria-hidden="true">
+                {% if header_workspace_data.logo %}
+                <img src="{{ url_for('static', filename='uploads/logos/' + header_workspace_data.logo) }}" alt="">
+                {% else %}
+                <span class="app-header__workspace-initials">{{ header_workspace_data.iniciais | default('GG') }}</span>
+                {% endif %}
+            </span>
+            <span class="app-header__workspace-copy">
+                <strong>{{ header_workspace_data.nome }}</strong>
+                <small>
+                    {{ header_workspace_data.plano_label | default('Plano Goagendy') }}
+                    {% if header_workspace_data.role_label %} &middot; {{ header_workspace_data.role_label }}{% endif %}
+                </small>
+            </span>
+        </div>
+        {% endif %}
+
+        {% if app_header_show_search %}
+        <button
+            class="app-header__search-trigger"
+            type="button"
+            data-header-search-open
+            aria-label="Buscar clientes, agendamentos, servicos ou paginas"
+            aria-controls="appHeaderSearchModal"
+            aria-expanded="false">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span class="app-header__search-label">Buscar</span>
+            <kbd>Ctrl+K</kbd>
+        </button>
+        {% endif %}
+
+        {% if app_header_show_quick %}
+        <div class="app-header__quick" data-header-quick>
+            <button
+                class="app-header__quick-trigger"
+                type="button"
+                data-header-quick-btn
+                aria-label="Abrir acoes rapidas"
+                aria-haspopup="menu"
+                aria-controls="appHeaderQuickMenu"
+                aria-expanded="false">
+                <i class="fa-solid fa-plus"></i>
+                <span class="app-header__quick-label">Novo</span>
+            </button>
+            <div class="app-header__quick-menu" id="appHeaderQuickMenu" data-header-quick-menu hidden aria-hidden="true" role="menu">
+                <div class="app-header__quick-menu-head">
+                    <strong>Criar rapidamente</strong>
+                    <span>Atalhos do sistema</span>
+                </div>
+                <a class="app-header__quick-link" href="{{ url_for('agenda', quick='new') }}" role="menuitem">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>
+                        <strong>Novo agendamento</strong>
+                        <small>Abrir agenda e iniciar cadastro</small>
+                    </span>
+                </a>
+                <a class="app-header__quick-link" href="{{ url_for('addcliente') }}" role="menuitem">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>
+                        <strong>Novo cliente</strong>
+                        <small>Cadastrar contato e ficha</small>
+                    </span>
+                </a>
+                {% if permissoes_usuario.servicos %}
+                <a class="app-header__quick-link" href="{{ url_for('servicos_novo') }}" role="menuitem">
+                    <i class="fa-solid fa-scissors"></i>
+                    <span>
+                        <strong>Novo servico</strong>
+                        <small>Adicionar preco, duracao e categoria</small>
+                    </span>
+                </a>
+                {% endif %}
+                <a class="app-header__quick-link" href="{{ url_for('checkout') }}" role="menuitem">
+                    <i class="fa-solid fa-cash-register"></i>
+                    <span>
+                        <strong>Ir para check-out</strong>
+                        <small>Finalizar atendimento e pagamento</small>
+                    </span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if app_header_show_notifications %}
+        <button
+            class="global-notify-trigger"
+            id="globalNotifyTrigger"
+            data-global-notify-trigger
+            type="button"
+            aria-label="Abrir notificacoes"
+            aria-controls="globalNotifyPanel"
+            aria-expanded="false">
+            <span class="global-notify-icon"><i class="fa-solid fa-bell"></i></span>
+            <span
+                class="global-notify-badge"
+                id="globalNotifyBadge"
+                {% if not header_badge_notificacoes %}style="display:none"{% endif %}>
+                {% if header_badge_notificacoes > 9 %}9+{% else %}{{ header_badge_notificacoes }}{% endif %}
+            </span>
+        </button>
+        {% endif %}
+        {% if app_header_show_profile %}
+        {% include '_header_profile_controls.html' %}
+        {% endif %}
+        {% if not app_header_show_workspace or not header_workspace_data.nome %}
+        <img class="icone" src="{{ url_for('static', filename='icon/icone.png') }}" alt="Goagendy">
+        {% endif %}
+    </div>
+</header>
+<div class="background" id="bgMenu"></div>
+<script>
+(() => {
+    function normalizarCaminho(valor) {
+        const caminho = String(valor || "").replace(/\/+$/, "");
+        return caminho || "/";
+    }
+
+    function prepararMenuAccordion() {
+        const accordion = document.querySelector(".menu-accordion");
+        if (!accordion || accordion.dataset.accordionReady === "1") return;
+        accordion.dataset.accordionReady = "1";
+
+        const grupos = Array.from(accordion.querySelectorAll("[data-menu-group]"));
+        if (!grupos.length) return;
+
+        const caminhoAtual = normalizarCaminho((window.location.pathname || "").toLowerCase());
+        const links = Array.from(accordion.querySelectorAll(".menu-submenu a[href]"));
+        let linkAtivo = null;
+        let melhorScore = -1;
+
+        links.forEach((link) => {
+            const href = (link.getAttribute("href") || "").trim();
+            if (!href || href.startsWith("#")) return;
+            const caminho = normalizarCaminho(href.toLowerCase());
+            const exato = caminho === caminhoAtual;
+            const secao = caminho !== "/" && (caminhoAtual === caminho || caminhoAtual.startsWith(`${caminho}/`));
+            if (!exato && !secao) return;
+            if (caminho.length > melhorScore) {
+                melhorScore = caminho.length;
+                linkAtivo = link;
+            }
+        });
+
+        if (linkAtivo) {
+            linkAtivo.classList.add("is-active");
+        }
+
+        function definirGrupoAberto(grupo, aberto) {
+            const botao = grupo.querySelector("[data-menu-toggle]");
+            const submenu = grupo.querySelector("[data-menu-submenu]");
+            const abertoBool = Boolean(aberto);
+            grupo.classList.toggle("is-open", abertoBool);
+            if (botao) botao.setAttribute("aria-expanded", abertoBool ? "true" : "false");
+            if (submenu) submenu.setAttribute("aria-hidden", abertoBool ? "false" : "true");
+        }
+
+        grupos.forEach((grupo, index) => {
+            const botao = grupo.querySelector("[data-menu-toggle]");
+            const submenu = grupo.querySelector("[data-menu-submenu]");
+            const temLinkAtivo = Boolean(linkAtivo && grupo.contains(linkAtivo));
+            grupo.classList.toggle("has-active", temLinkAtivo);
+
+            if (submenu && !submenu.id) {
+                submenu.id = `menu-submenu-dyn-${index + 1}`;
+            }
+            if (botao && submenu && !botao.getAttribute("aria-controls")) {
+                botao.setAttribute("aria-controls", submenu.id);
+            }
+            if (!botao) return;
+            botao.addEventListener("click", () => {
+                definirGrupoAberto(grupo, !grupo.classList.contains("is-open"));
+            });
+        });
+
+        grupos.forEach((grupo) => definirGrupoAberto(grupo, true));
+    }
+
+    document.addEventListener("DOMContentLoaded", prepararMenuAccordion);
+    window.addEventListener("load", prepararMenuAccordion);
+})();
+</script>
+
+<div class="app-header__search-modal" id="appHeaderSearchModal" aria-hidden="true" hidden>
+    <div class="app-header__search-backdrop" data-header-search-close="1"></div>
+    <div class="app-header__search-dialog" role="dialog" aria-modal="true" aria-labelledby="appHeaderSearchTitle">
+        <div class="app-header__search-head">
+            <div>
+                <strong id="appHeaderSearchTitle">Busca global</strong>
+                <p>Clientes, agendamentos, servicos e paginas em um so lugar.</p>
+            </div>
+            <button type="button" class="app-header__search-close" data-header-search-close="1" aria-label="Fechar busca">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <label class="app-header__search-input-wrap" for="appHeaderSearchInput">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+                id="appHeaderSearchInput"
+                type="search"
+                placeholder="Busque por cliente, telefone, servico ou pagina"
+                autocomplete="off"
+                spellcheck="false">
+            <span class="app-header__search-shortcut-hint">Ctrl+K</span>
+        </label>
+        <div class="app-header__search-state" id="appHeaderSearchState" aria-live="polite">
+            Comece digitando para pesquisar.
+        </div>
+        <div class="app-header__search-shortcuts">
+            <a href="{{ url_for('agenda', quick='new') }}" class="app-header__search-shortcut">
+                <i class="fa-solid fa-calendar-plus"></i>
+                <span>Novo agendamento</span>
+            </a>
+            <a href="{{ url_for('clientes') }}" class="app-header__search-shortcut">
+                <i class="fa-solid fa-user-group"></i>
+                <span>Clientes</span>
+            </a>
+            {% if permissoes_usuario.servicos %}
+            <a href="{{ url_for('servicos_meus') }}" class="app-header__search-shortcut">
+                <i class="fa-solid fa-scissors"></i>
+                <span>Servicos</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('notificacoes_centro_page') }}" class="app-header__search-shortcut">
+                <i class="fa-solid fa-bell"></i>
+                <span>Notificacoes</span>
+            </a>
+        </div>
+        <div class="app-header__search-results" id="appHeaderSearchResults"></div>
+    </div>
+</div>

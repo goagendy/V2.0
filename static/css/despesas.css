@@ -1,0 +1,344 @@
+.despesas-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.despesa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.painel-despesa {
+    background: #ffffffd4;
+    border: 1px solid rgba(2, 8, 63, 0.2);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.painel-despesa h2 {
+    color: #02083f;
+    margin-bottom: 16px;
+}
+
+#formDespesa {
+    display: grid;
+    gap: 10px;
+}
+
+#formDespesa label {
+    font-size: 14px;
+    color: #444;
+}
+
+#formDespesa input,
+#formDespesa select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #d0d0d0;
+    background: #fff;
+    font-size: 14px;
+    color: #222;
+    outline: none;
+    height: 38px;
+    box-sizing: border-box;
+    line-height: 16px;
+    box-shadow: none;
+    background-clip: padding-box;
+}
+
+#formDespesa select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    border: 1px solid #d0d0d0 !important;
+    background-color: #fff !important;
+    color: #222 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    height: auto;
+    min-height: 38px;
+    line-height: 1.2;
+    padding: 10px 36px 10px 12px;
+    border-radius: 10px;
+    font: inherit;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #4b5563 50%),
+      linear-gradient(135deg, #4b5563 50%, transparent 50%),
+      linear-gradient(to right, transparent, transparent);
+    background-position:
+      calc(100% - 18px) 50%,
+      calc(100% - 12px) 50%,
+      100% 0;
+    background-size: 6px 6px, 6px 6px, 2.5em 100%;
+    background-repeat: no-repeat;
+    padding-right: 36px;
+}
+
+#formDespesa input:focus,
+#formDespesa select:focus {
+    border-color: #1e88e5;
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.15);
+}
+
+#formDespesa button {
+    background: #02083f;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.item-despesa .acoes {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+.item-despesa .acoes button {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.item-despesa .acoes .btn-editar {
+    background: #1e88e5;
+    color: #fff;
+}
+
+.item-despesa .acoes .btn-excluir {
+    background: #e53935;
+    color: #fff;
+}
+
+.modal#modalEditarDespesa {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20000;
+}
+
+.modal#modalEditarDespesa.is-open {
+    display: flex;
+}
+
+.modal#modalEditarDespesa .modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.modal#modalEditarDespesa .modal__content {
+    position: relative;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    width: min(520px, calc(100% - 24px));
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    z-index: 1;
+    display: grid;
+    gap: 10px;
+}
+
+.modal#modalEditarDespesa .modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal#modalEditarDespesa .modal__header h3 {
+    margin: 0;
+    color: #02083f;
+}
+
+.modal#modalEditarDespesa .modal__close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.modal#modalEditarDespesa .modal__body {
+    display: grid;
+    gap: 8px;
+}
+
+.modal#modalEditarDespesa .modal__body input,
+.modal#modalEditarDespesa .modal__body select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #d0d0d0;
+    background: #fff;
+    font-size: 14px;
+}
+
+.modal#modalEditarDespesa .modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.modal#modalEditarDespesa .modal__btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.modal#modalEditarDespesa .modal__btn.save {
+    background: #02083f;
+    color: #fff;
+}
+
+.modal#modalEditarDespesa .modal__btn.cancel {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.lista-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filtro {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.filtro input {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+}
+
+.filtro button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+    background: #917430;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.resumo {
+    margin: 12px 0;
+    font-weight: 700;
+    color: #02083f;
+}
+
+.item-despesa {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f5f5f5;
+    border: 1px solid rgba(2,8,63,0.1);
+    margin-bottom: 10px;
+}
+
+.item-despesa strong {
+    color: #02083f;
+}
+
+.item-despesa small {
+    color: #666;
+}
+
+.item-despesa button {
+    background: #e53935;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+.vazio {
+    text-align: center;
+    padding: 14px;
+    color: #666;
+}
+
+.saving-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 21000;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.saving-overlay.is-open {
+    display: flex;
+    opacity: 1;
+}
+
+.saving-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    color: #02083f;
+}
+
+.saving-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(2, 8, 63, 0.2);
+    border-top-color: #02083f;
+    animation: savingSpin 0.8s linear infinite;
+}
+
+.saving-check {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.saving-card.is-success {
+    color: #065f46;
+}
+
+.saving-card.is-success .saving-spinner {
+    display: none;
+}
+
+.saving-card.is-success .saving-check {
+    display: inline-flex;
+}
+
+@keyframes savingSpin {
+    to { transform: rotate(360deg); }
+}

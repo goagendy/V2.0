@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goagendy - Relat&oacute;rios</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/relatorios.css', v='20260317-relatorios-header-mobile-1') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init header-shift-left">
+    <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+    {% set app_header_title_html %}Relat&oacute;rios{% endset %}
+{% include '_app_header.html' %}
+
+<main class="conteudo">
+        <div class="relatorios-container">
+            <aside class="sidebar-relatorios">
+                <h3>Status</h3>
+                <button type="button" data-status="AGENDADO">Agendado</button>
+                <button type="button" data-status="CONFIRMADO">Confirmado</button>
+                <button type="button" data-status="EM ESPERA">Em espera</button>
+                <button type="button" data-status="ATENDIDO">Atendido</button>
+                <button type="button" data-status="FALTOU">Faltou</button>
+
+                <h3>Pagamento</h3>
+                <button type="button" data-pagamento="PIX">Pix</button>
+                <button type="button" data-pagamento="DINHEIRO">Dinheiro</button>
+                <button type="button" data-pagamento="CARTAO_TODOS">Cart&atilde;o</button>
+                <button type="button" data-pagamento="CARTAO">Cart&atilde;o de cr&eacute;dito</button>
+                <button type="button" data-pagamento="CARTAO_DEBITO">Cart&atilde;o de d&eacute;bito</button>
+
+                <h3>Profissionais</h3>
+                <div id="profissionaisLista"></div>
+            </aside>
+
+            <section class="conteudo-relatorios">
+                <div class="cards">
+                    <div class="card destaque">
+                        <h4>Faturamento</h4>
+                        <p id="card-faturamento">R$ 0,00</p>
+                    </div>
+                    <div class="card pix">
+                        <h4>Pix</h4>
+                        <p id="card-pix">R$ 0,00</p>
+                    </div>
+                    <div class="card dinheiro">
+                        <h4>Dinheiro</h4>
+                        <p id="card-dinheiro">R$ 0,00</p>
+                    </div>
+                    <div class="card cartao">
+                        <h4>Cart&atilde;o</h4>
+                        <p id="card-cartao">R$ 0,00</p>
+                    </div>
+                    <div class="card cartao">
+                        <h4>Cart&atilde;o de cr&eacute;dito</h4>
+                        <p id="card-cartao-credito">R$ 0,00</p>
+                    </div>
+                    <div class="card cartao">
+                        <h4>Cart&atilde;o de d&eacute;bito</h4>
+                        <p id="card-cartao-debito">R$ 0,00</p>
+                    </div>
+                    <div class="card">
+                        <h4>Comiss&otilde;es</h4>
+                        <p id="card-comissoes">R$ 0,00</p>
+                    </div>
+                    <div class="card">
+                        <h4>Atendidos</h4>
+                        <p id="card-atendidos">0</p>
+                    </div>
+                </div>
+
+                <div class="filtros">
+                    <input type="date" id="inicio">
+                    <input type="date" id="fim">
+                    <button type="button" id="filtrar">Filtrar</button>
+                    <button type="button" id="baixarRelatorio">Baixar Excel</button>
+                </div>
+
+                <div class="tabela">
+                    <table id="tabela-relatorio">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Hora</th>
+                                <th>Cliente</th>
+                                <th>Servi&ccedil;o</th>
+                                <th>Status</th>
+                                <th>Pagamento</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/relatorios.js', v='20260316-data-br-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

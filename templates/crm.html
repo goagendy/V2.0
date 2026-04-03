@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Goagendy - CRM</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/init.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/crm.css', v='20260326-crm-swipe-hint-3') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+
+
+</head>
+
+<body class="menu-parity-init header-shift-left">
+
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+
+
+
+  {% set app_header_title_html %}CRM de Clientes{% endset %}
+{% set app_header_title_class = 'crm-title' %}
+{% include '_app_header.html' %}
+
+<main class="conteudo crm-page">
+
+      <section class="crm-alerta-dia" id="alertaRetornosHoje" aria-live="polite"></section>
+
+
+
+            <section class="crm-filtros">
+
+          <div class="crm-busca">
+
+              <i class="fa-solid fa-magnifying-glass"></i>
+
+              <input id="crmBusca" type="text" placeholder="Pesquisar por nome ou telefone">
+
+          </div>
+
+          <div class="crm-filtro-wrap crm-filtro-wrap--status">
+              <span class="crm-filtro-label"><i class="fa-solid fa-layer-group"></i>Status</span>
+              <select id="crmStatus">
+
+                  <option value="">Status (todos)</option>
+
+                  <option value="ATENDIDOS">Atendido</option>
+
+                  <option value="FALTANTES">Faltantes</option>
+
+                  <option value="CONTATO_REALIZADO">Contato Realizado</option>
+
+                  <option value="AGUARDANDO_POSICAO">Aguardando</option>
+
+                  <option value="AGENDADOS">Agendados</option>
+
+              </select>
+          </div>
+
+          <div class="crm-filtro-wrap crm-filtro-wrap--profissional">
+              <span class="crm-filtro-label"><i class="fa-solid fa-user-tie"></i>Profissional</span>
+              <select id="crmProfissional">
+
+                  <option value="">Profissional (todos)</option>
+
+              </select>
+          </div>
+
+          <div class="crm-periodo">
+              <div class="crm-filtro-wrap crm-filtro-wrap--data">
+                  <span class="crm-filtro-label"><i class="fa-regular fa-calendar"></i>De</span>
+                  <input type="date" id="crmInicio">
+              </div>
+              <div class="crm-filtro-wrap crm-filtro-wrap--data">
+                  <span class="crm-filtro-label"><i class="fa-regular fa-calendar-check"></i>At&eacute;</span>
+                  <input type="date" id="crmFim">
+              </div>
+          </div>
+
+          <div class="crm-actions">
+
+              <button type="button" id="crmFiltrar">Filtrar</button>
+
+              <button type="button" class="secundario" id="crmLimpar">Limpar</button>
+
+          </div>
+
+      </section>
+
+
+
+      <button type="button" class="crm-mobile-alertas-toggle" id="crmAlertasToggle">
+          <i class="fa-solid fa-bell"></i>
+          Alertas
+          <span id="crmAlertasBadgeMobile">0</span>
+      </button>
+
+      <div class="crm-layout">
+      <div class="crm-main">
+      <div class="crm-swipe-hint" id="crmSwipeHint" aria-hidden="true">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Arraste para o lado para ver mais cards</span>
+          <i class="fa-solid fa-arrow-right"></i>
+      </div>
+      <div class="crm-swipe-arrow" id="crmSwipeArrow" aria-hidden="true">
+          <span>Deslize</span>
+          <i class="fa-solid fa-arrow-right"></i>
+      </div>
+      <section class="crm-board" id="crmBoard">
+          <div class="crm-column" data-col="atendidos" data-status="AGUARDANDO">
+
+              <div class="crm-column-header">
+
+                  <h3>Atendidos</h3>
+
+                  <div class="crm-column-metrics">
+
+                      <div>
+
+                          <span>Quantidade</span>
+
+                          <strong id="col-atendidos-count">0</strong>
+
+                      </div>
+
+                      <div>
+
+                          <span>Valor total</span>
+
+                          <strong id="col-atendidos-total">R$ 0,00</strong>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+              <div class="crm-column-body" id="col-atendidos"></div>
+
+          </div>
+
+
+
+          <div class="crm-column" data-col="faltantes" data-status="FALTOU">
+              <div class="crm-column-header">
+
+                  <h3>Faltantes</h3>
+
+                  <div class="crm-column-metrics">
+
+                      <div>
+
+                          <span>Quantidade</span>
+
+                          <strong id="col-faltantes-count">0</strong>
+
+                      </div>
+
+                      <div>
+
+                          <span>Valor total</span>
+
+                          <strong id="col-faltantes-total">R$ 0,00</strong>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+              <div class="crm-column-body" id="col-faltantes"></div>
+
+          </div>
+
+
+          <div class="crm-column" data-col="contato" data-status="MENSAGEM_ENVIADA">
+              <div class="crm-column-header">
+
+                  <h3>Contato Realizado</h3>
+
+                  <div class="crm-column-metrics">
+
+                      <div>
+
+                          <span>Quantidade</span>
+
+                          <strong id="col-contato-count">0</strong>
+
+                      </div>
+
+                      <div>
+
+                          <span>Valor total</span>
+
+                          <strong id="col-contato-total">R$ 0,00</strong>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+              <div class="crm-column-body" id="col-contato"></div>
+
+          </div>
+
+
+
+          <div class="crm-column" data-col="aguardando" data-status="AGUARDANDO_RESPOSTA">
+              <div class="crm-column-header">
+
+                  <h3>Aguardando</h3>
+
+                  <div class="crm-column-metrics">
+
+                      <div>
+
+                          <span>Quantidade</span>
+
+                          <strong id="col-aguardando-count">0</strong>
+
+                      </div>
+
+                      <div>
+
+                          <span>Valor total</span>
+
+                          <strong id="col-aguardando-total">R$ 0,00</strong>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+              <div class="crm-column-body" id="col-aguardando"></div>
+
+          </div>
+
+
+
+          <div class="crm-column" data-col="agendados" data-status="AGENDADO">
+
+              <div class="crm-column-header">
+
+                  <h3>Agendados</h3>
+
+                  <div class="crm-column-metrics">
+
+                      <div>
+
+                          <span>Quantidade</span>
+
+                          <strong id="col-agendados-count">0</strong>
+
+                      </div>
+
+                      <div>
+
+                          <span>Valor total</span>
+
+                          <strong id="col-agendados-total">R$ 0,00</strong>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+              <div class="crm-column-body" id="col-agendados"></div>
+
+          </div>
+
+      </section>
+
+
+
+      <section class="crm-tabela crm-tabela--lista">
+          <table>
+
+              <thead>
+
+                  <tr>
+
+                      <th>Cliente</th>
+
+                      <th>Telefone</th>
+
+                      <th>&Uacute;ltimo atendimento</th>
+
+                      <th>&Uacute;ltimo servi&ccedil;o</th>
+
+                      <th>&Uacute;ltimo profissional</th>
+
+                      <th>Status</th>
+
+                      <th>Retorno</th>
+
+                      <th>A&ccedil;&otilde;es</th>
+
+                  </tr>
+
+              </thead>
+
+              <tbody id="crmTabelaBody"></tbody>
+
+          </table>
+      </section>
+      </div>
+
+      <aside class="crm-alertas-panel" id="crmAlertasPanel">
+          <div class="crm-alertas-header">
+              <div class="crm-alertas-title-row">
+                  <h3>Central de Alertas</h3>
+                  <button type="button" class="crm-alertas-close" id="crmAlertasClose" aria-label="Fechar alertas">
+                      <i class="fa-solid fa-xmark"></i>
+                  </button>
+              </div>
+              <div class="crm-alertas-top">
+                  <div class="crm-alertas-tabs">
+                      <button type="button" class="crm-alertas-tab ativo" data-alerta-tab="ativos">Retorno</button>
+                      <button type="button" class="crm-alertas-tab" data-alerta-tab="excluidos">Excluídos</button>
+                  </div>
+                  <select id="crmAlertaFiltroTipo" class="crm-alertas-filter">
+                      <option value="todos">Todos</option>
+                      <option value="atrasado">Atrasados</option>
+                      <option value="hoje">Hoje</option>
+                      <option value="proximo">Pr&oacute;ximos</option>
+                  </select>
+              </div>
+              <div class="crm-alertas-actions">
+                  <button type="button" class="crm-alertas-restaurar" id="crmRestaurarTodos" style="display:none;">Restaurar todos</button>
+                  <button type="button" class="crm-alertas-excluir danger" id="crmExcluirTodos" style="display:none;">Excluir todos</button>
+              </div>
+              <span id="crmAlertasTotal">0 alerta(s)</span>
+          </div>
+          <div class="crm-alertas-lista" id="crmAlertasLista"></div>
+      </aside>
+      </div>
+      <div class="crm-alertas-backdrop" id="crmAlertasBackdrop"></div>
+  </main>
+
+
+  <div class="crm-modal" id="modalAlerta" aria-hidden="true">
+
+      <div class="crm-modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+
+          <div class="crm-modal-header">
+
+              <h3 id="modalTitulo">Alerta de Retorno</h3>
+
+              <button type="button" class="crm-modal-close" id="fecharModal">
+
+                  <i class="fa-solid fa-xmark"></i>
+
+              </button>
+
+          </div>
+
+          <div class="crm-modal-body">
+
+              <div class="campo">
+
+                  <label>Cliente</label>
+
+                  <input id="modalCliente" disabled>
+
+              </div>
+
+              <div class="campo">
+
+                  <label>Data do retorno</label>
+
+                  <input type="date" id="modalData">
+
+              </div>
+
+              <div class="campo">
+
+                  <label>Servi&ccedil;o sugerido</label>
+
+                  <input id="modalServico">
+
+              </div>
+
+              <div class="campo">
+
+                  <label>Profissional</label>
+
+                  <select id="modalProfissional"></select>
+
+              </div>
+
+              <div class="campo">
+
+                  <label>Observa&ccedil;&atilde;o interna</label>
+
+                  <textarea id="modalObs" rows="3"></textarea>
+
+              </div>
+
+          </div>
+
+          <div class="crm-modal-actions">
+
+              <button type="button" class="secundario" id="cancelarModal">Cancelar</button>
+
+              <button type="button" id="salvarModal">Salvar alerta</button>
+
+          </div>
+
+      </div>
+
+  </div>
+
+
+
+  <div class="crm-modal" id="modalClienteDetalhe" aria-hidden="true">
+
+      <div class="crm-modal-content crm-modal-content--detalhes" role="dialog" aria-modal="true" aria-labelledby="clienteTitulo">
+
+          <div class="crm-modal-header">
+
+              <h3 id="clienteTitulo">Cadastro do Cliente</h3>
+
+              <button type="button" class="crm-modal-close" id="fecharModalClienteDetalhe">
+
+                  <i class="fa-solid fa-xmark"></i>
+
+              </button>
+
+          </div>
+
+          <div class="crm-modal-body crm-modal-body--detalhes">
+
+              <div class="crm-detalhe-grid">
+
+                  <div>
+
+                      <span class="crm-detalhe-label">Nome completo</span>
+
+                      <strong id="detalheNome">-</strong>
+
+                  </div>
+
+                  <div>
+
+                      <span class="crm-detalhe-label">Telefone</span>
+
+                      <strong id="detalheTelefone">-</strong>
+
+                  </div>
+
+              </div>
+
+
+
+              <div class="crm-detalhe-bloco">
+
+                  <button type="button" class="crm-detalhe-toggle" id="detalheAgendamentosToggle">
+
+                      <span>&Uacute;ltimos agendamentos</span>
+
+                      <i class="fa-solid fa-chevron-down"></i>
+
+                  </button>
+
+                  <div id="detalheAgendamentos" class="crm-detalhe-lista is-hidden"></div>
+
+              </div>
+
+
+
+              <div class="crm-detalhe-bloco">
+
+                  <button type="button" class="crm-detalhe-toggle" id="detalheServicosToggle">
+
+                      <span>Servi&ccedil;os mais cortados</span>
+
+                      <i class="fa-solid fa-chevron-down"></i>
+
+                  </button>
+
+                  <div id="detalheServicos" class="crm-detalhe-lista is-hidden"></div>
+
+              </div>
+
+          </div>
+
+      </div>
+
+  </div>
+
+
+
+  <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+
+  <script src="{{ url_for('static', filename='js/init.js', v='20260222-menu-outside-close-2') }}"></script>
+
+  <script src="{{ url_for('static', filename='js/crm.js', v='20260326-crm-swipe-hint-3') }}"></script>
+  <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <script src="{{ url_for('static', filename='js/notifications.js', v='20260302-confirm-cancel-fix-1') }}"></script>
+
+
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+
+      <div class="confirm-modal__icon">
+
+        <i class="fa-solid fa-triangle-exclamation"></i>
+
+      </div>
+
+      <h3 id="confirmTitle">Confirmar a&ccedil;&atilde;o</h3>
+
+      <p id="confirmMessage">Tem certeza?</p>
+
+      <div class="confirm-modal__actions">
+
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div id="motivo-modal" class="motivo-modal" aria-hidden="true">
+
+    <div class="motivo-modal__backdrop" data-motivo-close="true"></div>
+
+    <div class="motivo-modal__content" role="dialog" aria-modal="true" aria-labelledby="motivoTitle">
+
+      <h3 id="motivoTitle">Motivo da exclus&atilde;o</h3>
+
+      <p>Informe o motivo (opcional).</p>
+
+      <input id="motivoInput" type="text" placeholder="Ex.: Cliente n&atilde;o deseja mais contato">
+
+      <div class="motivo-modal__actions">
+
+        <button type="button" class="confirm-btn cancel" data-motivo-close="true">Cancelar</button>
+
+        <button type="button" class="confirm-btn ok" data-motivo-ok="true">Confirmar</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

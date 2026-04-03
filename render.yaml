@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: goagendy
+    env: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: /var/data/users.db
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PAYMENT_METHOD_TYPES
+        value: card,pix
+      - key: CHECKOUT_REDIRECT_ALLOWED_HOSTS
+        value: checkout.stripe.com
+    disk:
+      name: goagendy-data
+      mountPath: /var/data
+      sizeGB: 1

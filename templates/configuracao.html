@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+        <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon/icone.png') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/configuracao.css', v='20260326-config-mobile-header-1')}}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Goagendy - Configura&ccedil;&otilde;es</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/support-bubble.css', v='20260226-pink-bubbles-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='20260323-theme-header-unified-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/internal_header.css', v='20260325-global-header-5') }}">
+</head>
+
+<body class="menu-parity-init header-shift-left" data-no-transition-loader="1" data-open-comissoes-modal="{{ '1' if abrir_modal_comissoes else '0' }}" data-open-empresa-modal="{{ '1' if abrir_modal_empresa else '0' }}">
+    
+    
+  <div id="flash-messages" data-messages='{{ get_flashed_messages(with_categories=true)|tojson }}'></div>
+{% set app_header_title_html %}Configura&ccedil;&otilde;es{% endset %}
+{% include '_app_header.html' %}
+
+<main class="config-page">
+        <section class="config-glass" data-company-id="{% if empresa_id %}{{ empresa_id }}{% else %}{% endif %}">
+            <div class="config-main">
+                <div class="config-heading">
+                    <div>
+                        <h2 class="titulo-config">Painel de Configura&ccedil;&otilde;es</h2>
+                        <p class="titulo-sub">Ajustes gerais, seguran&ccedil;a operacional e controles do sistema.</p>
+                    </div>
+                    <p class="usuario-id-badge">ID da empresa: <strong>{% if empresa_id %}#{{ empresa_id }}{% else %}N&atilde;o definido{% endif %}</strong></p>
+                </div>
+
+                <section class="config-section" data-nav-group="geral,sistema">
+                    <h3 class="section-title">Configura&ccedil;&otilde;es do Sistema</h3>
+                    <div class="config-grid config-grid-4">
+                        {% if permissoes_usuario.config_profissionais %}
+                        <a href="{{ url_for('config_profissionais') }}" class="card-config card-top">
+                            <span class="icon-wrap"><i class="fa-solid fa-user-doctor"></i></span>
+                            <h4>Profissionais</h4>
+                            <p>Cadastre e organize sua equipe de atendimento.</p>
+                        </a>
+                        {% endif %}
+
+                        {% if permissoes_usuario.config_horarios %}
+                        <a href="{{ url_for('config_horarios') }}" class="card-config card-top">
+                            <span class="icon-wrap"><i class="fa-solid fa-clock"></i></span>
+                            <h4>Hor&aacute;rios</h4>
+                            <p>Defina funcionamento, intervalos e disponibilidade.</p>
+                        </a>
+                        {% endif %}
+
+                        {% if permissoes_usuario.config_status %}
+                        <a href="{{ url_for('config_status') }}" class="card-config card-top">
+                            <span class="icon-wrap"><i class="fa-solid fa-calendar-check"></i></span>
+                            <h4>Status</h4>
+                            <p>Padronize os estados dos agendamentos.</p>
+                            <div class="status-badges">
+                                <span class="status-pill ok">Atendido</span>
+                                <span class="status-pill wait">Pendente</span>
+                                <span class="status-pill no">Faltou</span>
+                            </div>
+                        </a>
+                        {% endif %}
+
+                        {% if permissoes_usuario.config_notificacoes %}
+                        <a href="{{ url_for('config_notificacoes') }}" class="card-config card-top">
+                            <span class="icon-wrap"><i class="fa-solid fa-bell"></i></span>
+                            <h4>Notifica&ccedil;&otilde;es</h4>
+                            <p>Configure envios e lembretes automatizados.</p>
+                            <div class="notify-channels">
+                                <i class="fa-brands fa-whatsapp"></i>
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="config-section" data-nav-group="geral,usuarios">
+                    <h3 class="section-title">Opera&ccedil;&atilde;o e Neg&oacute;cio</h3>
+                    <div class="config-grid config-grid-2">
+                        {% if permissoes_usuario.config_comissoes %}
+                        <a href="{{ url_for('configuracao', modal='comissoes') }}" class="card-config card-wide" data-nav-item="geral,usuarios" data-open-comissoes-auth="1">
+                            <i class="fa-solid fa-percent wide-icon"></i>
+                            <div>
+                                <h4>Comiss&otilde;es</h4>
+                                <p>Regras de repasse por servi&ccedil;o, profissional e performance.</p>
+                            </div>
+                        </a>
+                        {% endif %}
+
+                        {% if permissoes_usuario.config_empresa %}
+                        <a href="{{ url_for('configuracao', modal='empresa') }}" class="card-config card-wide" data-nav-item="geral" data-open-empresa-auth="1">
+                            <i class="fa-solid fa-building wide-icon"></i>
+                            <div>
+                                <h4>Empresa</h4>
+                                <p>Dados institucionais, identidade visual e informa&ccedil;&otilde;es oficiais.</p>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="config-section" data-nav-group="geral,usuarios">
+                    <h3 class="section-title">Admin e Identifica&ccedil;&atilde;o</h3>
+                    <div class="config-grid config-grid-bottom">
+                        {% if permissoes_usuario.admin %}
+                        <article class="card-panel control-panel" data-nav-item="geral,usuarios">
+                            <div class="panel-head">
+                                <i class="fa-solid fa-key"></i>
+                                <div>
+                                    <h4>Controle</h4>
+                                    <p>Permiss&otilde;es de acesso e seguran&ccedil;a de opera&ccedil;&atilde;o.</p>
+                                </div>
+                            </div>
+                            <ul class="admin-list">
+                                <li><span class="admin-emoji" aria-hidden="true">&#x1F511;</span> Controle de acessos</li>
+                                <li><span class="admin-emoji" aria-hidden="true">&#x1F465;</span> Permiss&otilde;es de usu&aacute;rios</li>
+                                <li><span class="admin-emoji" aria-hidden="true">&#x1F4DD;</span> Logs de seguran&ccedil;a</li>
+                                <li><span class="admin-emoji" aria-hidden="true">&#x1F6A8;</span> Alertas administrativos</li>
+                            </ul>
+                            <a href="{{ url_for('admin_login') }}" class="btn-admin-link">
+                                <i class="fa-solid fa-user-shield"></i> Acessar Admin
+                            </a>
+                        </article>
+                        {% endif %}
+
+                        {% if permissoes_usuario.controle or permissoes_usuario.configuracoes %}
+                        <article class="card-panel id-panel" data-nav-item="geral,sistema">
+                            <div class="panel-head">
+                                <i class="fa-solid fa-id-card"></i>
+                                <div>
+                                    <h4>Empresa ID</h4>
+                                    <p>Use o identificador para suporte e valida&ccedil;&atilde;o interna.</p>
+                                </div>
+                            </div>
+                            <div class="id-box">
+                                <input id="empresaIdInput" type="text" readonly value="{% if empresa_id %}{{ empresa_id }}{% else %}N&atilde;o definido{% endif %}">
+                                <button type="button" id="btnCopiarEmpresaId">Copiar</button>
+                            </div>
+                        </article>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <aside class="config-sidebar">
+                <h4>Navega&ccedil;&atilde;o R&aacute;pida</h4>
+                <nav>
+                    <a href="#" data-quick="geral" class="active">Geral</a>
+                    <a href="#" data-quick="sistema">Sistema</a>
+                    <a href="#" data-quick="usuarios">Usu&aacute;rios</a>
+                </nav>
+            </aside>
+        </section>
+    </main>
+
+    <div class="cfg-modal" id="cfgModalComissoes" aria-hidden="true">
+        <div class="cfg-modal-backdrop" data-cfg-modal-close="1"></div>
+        <div class="cfg-modal-content" role="dialog" aria-modal="true" aria-labelledby="cfgModalComissoesTitulo">
+            <div class="cfg-modal-head">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3 id="cfgModalComissoesTitulo">Permiss&atilde;o de Comiss&otilde;es</h3>
+            </div>
+            <p class="cfg-modal-sub">Confirme seu login e senha para acessar a configura&ccedil;&atilde;o de comiss&otilde;es.</p>
+            <form method="post" action="{{ url_for('config_comissoes_acesso') }}" class="cfg-modal-form">
+                <label for="cfgComLogin">Login (email)</label>
+                <input id="cfgComLogin" name="login" type="email" autocomplete="username" required value="{{ usuario_email or '' }}">
+                <label for="cfgComSenha">Senha</label>
+                <input id="cfgComSenha" name="senha" type="password" autocomplete="current-password" required>
+                <div class="cfg-modal-actions">
+                    <button type="submit">Entrar em Comiss&otilde;es</button>
+                    <button type="button" class="sec" data-cfg-modal-close="1">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cfg-modal" id="cfgModalEmpresa" aria-hidden="true">
+        <div class="cfg-modal-backdrop" data-cfg-modal-close="1"></div>
+        <div class="cfg-modal-content" role="dialog" aria-modal="true" aria-labelledby="cfgModalEmpresaTitulo">
+            <div class="cfg-modal-head">
+                <i class="fa-solid fa-building-shield"></i>
+                <h3 id="cfgModalEmpresaTitulo">Permiss&atilde;o de Empresa</h3>
+            </div>
+            <p class="cfg-modal-sub">Confirme seu login e senha para acessar a configura&ccedil;&atilde;o da empresa.</p>
+            <form method="post" action="{{ url_for('config_empresa_acesso') }}" class="cfg-modal-form">
+                <label for="cfgEmpLogin">Login (email)</label>
+                <input id="cfgEmpLogin" name="login" type="email" autocomplete="username" required value="{{ usuario_email or '' }}">
+                <label for="cfgEmpSenha">Senha</label>
+                <input id="cfgEmpSenha" name="senha" type="password" autocomplete="current-password" required>
+                <div class="cfg-modal-actions">
+                    <button type="submit">Entrar em Empresa</button>
+                    <button type="button" class="sec" data-cfg-modal-close="1">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+    <!--
+
+
+    <footer class="footer">
+        <div class="footer-conteudo">
+
+            <div class="footer-goagendy">
+                <h3>Goagendy</h3>
+                <p>Agendamentos simples, r&aacute;pidos e inteligentes para o seu neg&oacute;cio.</p>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Links r&aacute;pidos</h4>
+                <ul>
+                    <li><a href="#">Agenda</a></li>
+                    <li><a href="{{url_for('clientes')}}">Clientes</a></li>
+                    <li><a href="{{url_for('servicos')}}">Servi&ccedil;os</a></li>
+                    <li><a href="#">Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Funcionalidades</h4>
+                <ul>
+                    <li>Agendamento online</li>
+                    <li>Check-out e pagamentos</li>
+                    <li>Controle financeiro</li>
+                    <li>Relat&oacute;rios inteligentes</li>
+                </ul>
+            </div>
+
+            <div class="footer-goagendy">
+                <h4>Suporte</h4>
+                <p><a href="#"><i class="fa-brands fa-whatsapp"></i> (75) 99999-9999</a></p>
+                <p><a href="#"><i class="fa-solid fa-envelope"></i> goagendysuporte@gmail.com</a></p>
+                <p>Seg &agrave; Sex  08h &agrave;s 18h</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2025 Goagendy  Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+-->
+
+    <script src="{{ url_for('static', filename='js/support-bubble.js', v='20260326-support-thread-2') }}"></script>
+
+  <div id="support-modal" class="support-modal" aria-hidden="true">
+    <div class="support-modal__backdrop" data-support-close="true"></div>
+    <div class="support-modal__content" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+      <button class="support-modal__close" type="button" data-support-close="true" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="support-modal__header">
+        <div class="support-modal__icon">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div>
+          <h3 id="supportTitle">Suporte Goagendy</h3>
+          <p>Como prefere falar com a gente?</p>
+        </div>
+      </div>
+
+      <div class="support-modal__actions">
+        <a class="support-action" href="https://wa.me/5575999999999" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp"></i>
+          WhatsApp
+        </a>
+        <a class="support-action" href="mailto:goagendysuporte@gmail.com">
+          <i class="fa-solid fa-envelope"></i>
+          E-mail
+        </a>
+        <a class="support-action" href="#" data-support-hours="true">
+          <i class="fa-solid fa-clock"></i>
+          Hor&aacute;rios
+        </a>
+      </div>
+
+      <div class="support-modal__hours" id="supportHours">
+        Seg a Sex  08h &agrave;s 18h
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true">
+    <div class="confirm-modal__backdrop" data-confirm-close="true"></div>
+    <div class="confirm-modal__content" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-modal__icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="confirmTitle">Confirmar a&ccedil;&atilde;o</h3>
+      <p id="confirmMessage">Tem certeza?</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="confirm-btn cancel" data-confirm-close="true">Cancelar</button>
+        <button type="button" class="confirm-btn ok" data-confirm-ok="true">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js', v='20260325-theme-header-system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js', v='20260326-header-back-fix-1') }}"></script>
+</body>
+
+<script src="{{ url_for('static', filename='js/configuracao.js', v='20260303-config-glass-4')}}"></script>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
